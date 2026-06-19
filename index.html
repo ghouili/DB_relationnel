@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bases de Données Relationnelles — Guide de Révision</title>
+<style>
+:root{
+  --bg:#f5f5f7; --bg2:#ffffff; --card:#ffffff; --text:#1d1d1f; --text2:#6e6e73;
+  --accent:#0071e3; --accent2:#0a84ff; --border:#e0e0e5; --shadow:0 4px 24px rgba(0,0,0,.08);
+  --ok:#1a9e4b; --okbg:#e7f7ec; --bad:#d8392b; --badbg:#fdeceb; --warnbg:#fff7e6; --warn:#9a6b00;
+  --code-bg:#f4f4f6; --code-text:#1d1d1f; --kw:#9b2393; --str:#c41a16; --com:#6e6e73; --num:#1c00cf;
+  --chip:#eef0f3; --radius:20px;
+}
+[data-theme="dark"]{
+  --bg:#000000; --bg2:#1c1c1e; --card:#1c1c1e; --text:#f5f5f7; --text2:#a1a1a6;
+  --accent:#0a84ff; --accent2:#409cff; --border:#2c2c2e; --shadow:0 4px 28px rgba(0,0,0,.55);
+  --ok:#30d158; --okbg:#16361f; --bad:#ff453a; --badbg:#3a1715; --warnbg:#2e2410; --warn:#ffd479;
+  --code-bg:#161618; --code-text:#e6e6e6; --kw:#ff7ab2; --str:#ff8170; --com:#7f8c98; --num:#9686f5;
+  --chip:#2c2c2e;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:78px}
+body{
+  margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased;
+  transition:background .4s ease,color .4s ease;
+}
+a{color:var(--accent);text-decoration:none}
+/* ---------- NAV ---------- */
+.nav{
+  position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:6px;
+  padding:10px 20px;background:color-mix(in srgb,var(--bg) 72%,transparent);
+  backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.nav .brand{font-weight:600;font-size:15px;margin-right:auto;display:flex;align-items:center;gap:9px}
+.nav .brand .logo{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#0a84ff,#5e5ce6);display:grid;place-items:center;color:#fff;font-size:14px}
+.nav a.link{color:var(--text2);font-size:13.5px;padding:7px 12px;border-radius:980px;font-weight:500;transition:.2s;white-space:nowrap}
+.nav a.link:hover{color:var(--text);background:var(--chip)}
+.nav a.link.active{color:var(--accent);background:var(--chip)}
+.nav-links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.toggle{cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--text);
+  width:40px;height:34px;border-radius:980px;font-size:16px;display:grid;place-items:center;transition:.2s;flex-shrink:0}
+.toggle:hover{transform:scale(1.06)}
+.btn{cursor:pointer;border:none;background:var(--accent);color:#fff;padding:8px 16px;border-radius:980px;
+  font-size:13.5px;font-weight:600;transition:.2s;font-family:inherit}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn.ghost{background:var(--chip);color:var(--text)}
+/* ---------- LAYOUT ---------- */
+.wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+section{padding:64px 0 24px;scroll-margin-top:70px}
+.hero{text-align:center;padding:78px 22px 50px}
+.hero h1{font-size:clamp(34px,6vw,58px);font-weight:700;letter-spacing:-.02em;margin:.2em 0;
+  background:linear-gradient(120deg,var(--text),var(--accent));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero p.sub{font-size:clamp(17px,2.4vw,22px);color:var(--text2);max-width:680px;margin:10px auto 0;font-weight:400}
+.hero .meta{margin-top:22px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.pill{background:var(--chip);color:var(--text2);padding:7px 15px;border-radius:980px;font-size:13px;font-weight:500}
+.h-eyebrow{color:var(--accent);font-weight:600;font-size:14px;letter-spacing:.02em;text-transform:uppercase}
+h2.sec{font-size:clamp(26px,4vw,38px);font-weight:700;letter-spacing:-.02em;margin:6px 0 8px}
+.sec-desc{color:var(--text2);font-size:17px;margin:0 0 26px;max-width:720px}
+h3{font-size:22px;font-weight:650;margin:34px 0 10px;letter-spacing:-.01em}
+h4{font-size:17.5px;font-weight:650;margin:20px 0 6px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px 26px;
+  box-shadow:var(--shadow);margin:16px 0}
+.card.tight{padding:18px 20px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+ul,ol{padding-left:22px}
+li{margin:4px 0}
+p{margin:8px 0}
+strong{font-weight:650}
+.tag{display:inline-block;background:var(--accent);color:#fff;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:980px;vertical-align:middle;margin-left:6px}
+.tag.g{background:var(--ok)} .tag.o{background:var(--warn);color:#1d1d1f}
+.note{background:var(--warnbg);border-left:3px solid var(--warn);padding:12px 16px;border-radius:10px;margin:14px 0;font-size:15px}
+.note.blue{background:color-mix(in srgb,var(--accent) 12%,transparent);border-left-color:var(--accent)}
+.note.ok{background:var(--okbg);border-left-color:var(--ok)}
+/* code */
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:14px;padding:15px 17px;overflow-x:auto;margin:12px 0}
+code{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;color:var(--code-text)}
+pre code{white-space:pre}
+.kw{color:var(--kw);font-weight:600}.str{color:var(--str)}.com{color:var(--com);font-style:italic}.num{color:var(--num)}
+code.inline{background:var(--code-bg);padding:2px 7px;border-radius:6px;font-size:12.8px;border:1px solid var(--border)}
+/* table */
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px;overflow:hidden;border-radius:12px}
+th,td{border:1px solid var(--border);padding:9px 12px;text-align:left}
+th{background:var(--chip);font-weight:600}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--chip) 40%,transparent)}
+/* ---------- FLASHCARDS ---------- */
+.cards-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.flip{background:transparent;perspective:1400px;height:200px;cursor:pointer;border:none;padding:0;font-family:inherit}
+.flip-inner{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d}
+.flip.flipped .flip-inner{transform:rotateY(180deg)}
+.flip-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;
+  padding:20px;display:flex;flex-direction:column;justify-content:center;text-align:center;border:1px solid var(--border);box-shadow:var(--shadow)}
+.flip-front{background:var(--card)}
+.flip-front .q{font-size:16.5px;font-weight:600}
+.flip-front .hint{position:absolute;bottom:12px;left:0;right:0;color:var(--text2);font-size:11.5px}
+.flip-back{background:linear-gradient(160deg,var(--accent),#5e5ce6);color:#fff;transform:rotateY(180deg);overflow-y:auto}
+.flip-back .a{font-size:14.2px;line-height:1.5}
+.flip-cat{font-size:11px;text-transform:uppercase;letter-spacing:.04em;opacity:.8;margin-bottom:8px;font-weight:600}
+/* ---------- QCM ---------- */
+.quizbar{position:sticky;top:62px;z-index:50;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px 18px;box-shadow:var(--shadow);margin:10px 0 22px}
+.quizbar .score{font-weight:700;font-size:17px}
+.quizbar .bar{flex:1;min-width:120px;height:8px;background:var(--chip);border-radius:980px;overflow:hidden}
+.quizbar .bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#5e5ce6);transition:width .4s}
+.qcm{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px 20px;margin:14px 0;box-shadow:var(--shadow)}
+.qcm .q{font-weight:600;font-size:16px;margin:0 0 12px}
+.qcm .q .n{display:inline-grid;place-items:center;min-width:26px;height:26px;background:var(--chip);border-radius:8px;font-size:13px;margin-right:9px;color:var(--accent);font-weight:700}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1px solid var(--border);background:var(--bg2);color:var(--text);padding:11px 14px;border-radius:11px;
+  cursor:pointer;font-size:14.6px;font-family:inherit;transition:.15s;display:flex;gap:10px;align-items:center}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--chip)}
+.opt .k{font-weight:700;color:var(--text2);flex-shrink:0}
+.opt.correct{background:var(--okbg);border-color:var(--ok);color:var(--text)}
+.opt.correct .k{color:var(--ok)}
+.opt.wrong{background:var(--badbg);border-color:var(--bad);color:var(--text)}
+.opt.wrong .k{color:var(--bad)}
+.opt:disabled{cursor:default}
+.explain{margin-top:12px;padding:12px 15px;border-radius:11px;background:color-mix(in srgb,var(--accent) 9%,transparent);
+  border-left:3px solid var(--accent);font-size:14.5px;display:none}
+.explain.show{display:block;animation:fade .3s ease}
+.explain b{color:var(--accent)}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+/* details */
+details{background:var(--card);border:1px solid var(--border);border-radius:16px;margin:14px 0;box-shadow:var(--shadow);overflow:hidden}
+details summary{cursor:pointer;padding:16px 20px;font-weight:600;font-size:16px;list-style:none;display:flex;align-items:center;gap:12px;transition:.2s}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"+";display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--accent);color:#fff;font-size:17px;flex-shrink:0;transition:.25s}
+details[open] summary::before{transform:rotate(45deg)}
+details summary:hover{background:var(--chip)}
+.det-body{padding:4px 22px 20px}
+.sol-badge{font-size:11.5px;font-weight:600;background:var(--okbg);color:var(--ok);padding:3px 10px;border-radius:980px;margin-left:auto}
+.ex-meta{font-size:13px;color:var(--text2);margin:-2px 0 10px}
+.exam-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13.5px;color:var(--text2);margin-bottom:6px}
+.exam-head .pill{font-size:12px}
+.divider{height:1px;background:var(--border);margin:8px 0 4px;border:none}
+footer{text-align:center;color:var(--text2);font-size:13px;padding:50px 20px 60px}
+.toc{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-top:10px}
+.toc a{display:block;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:var(--shadow);transition:.2s;color:var(--text)}
+.toc a:hover{transform:translateY(-3px);border-color:var(--accent)}
+.toc a .ic{font-size:24px}
+.toc a .t{font-weight:650;font-size:17px;margin:8px 0 2px}
+.toc a .d{color:var(--text2);font-size:13.5px}
+.back-top{position:fixed;right:22px;bottom:22px;z-index:90;width:46px;height:46px;border-radius:50%;border:1px solid var(--border);
+  background:var(--card);color:var(--text);box-shadow:var(--shadow);cursor:pointer;font-size:20px;opacity:0;pointer-events:none;transition:.3s}
+.back-top.show{opacity:1;pointer-events:auto}
+@media print{.nav,.toggle,.back-top,.quizbar,.print-hide{display:none!important}.explain{display:block!important}details{break-inside:avoid}details[open] .det-body,.det-body{display:block!important}body{background:#fff}}
+@media (max-width:600px){.nav .brand span.full{display:none}section{padding:48px 0 18px}.card{padding:18px 18px}}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="brand"><span class="logo">DB</span><span class="full">BDR · Révision</span></div>
+  <div class="nav-links">
+    <a class="link" href="#accueil">Accueil</a>
+    <a class="link" href="#cours">Cours</a>
+    <a class="link" href="#fiches">Fiches</a>
+    <a class="link" href="#qcm">QCM</a>
+    <a class="link" href="#exercices">Exercices</a>
+    <a class="link" href="#examens">Examens</a>
+  </div>
+  <button class="btn ghost print-hide" onclick="window.print()" title="Imprimer / PDF" style="margin:0 6px">⌘P</button>
+  <button class="toggle" id="themeBtn" title="Mode clair / sombre">🌙</button>
+</nav>
+
+<!-- ===================== ACCUEIL ===================== -->
+<header class="hero" id="accueil">
+  <div class="h-eyebrow">iTeam University · 1ʳᵉ année Ingénieur</div>
+  <h1>Bases de Données<br>Relationnelles</h1>
+  <p class="sub">Tout le cours résumé, des fiches de révision, 60 QCM corrigés, des exercices et les examens corrigés — pour réviser efficacement et réussir l'examen.</p>
+  <div class="meta">
+    <span class="pill">📘 Cours complet</span>
+    <span class="pill">🃏 30 fiches</span>
+    <span class="pill">✅ 60 QCM corrigés</span>
+    <span class="pill">✍️ Exercices corrigés</span>
+    <span class="pill">📝 2 examens corrigés</span>
+  </div>
+  <div class="wrap toc">
+    <a href="#cours"><div class="ic">📘</div><div class="t">Le cours</div><div class="d">Conception (MCD, normalisation) + langage SQL, expliqué et résumé.</div></a>
+    <a href="#fiches"><div class="ic">🃏</div><div class="t">Fiches de révision</div><div class="d">Cartes recto/verso à retourner pour mémoriser l'essentiel.</div></a>
+    <a href="#qcm"><div class="ic">✅</div><div class="t">QCM</div><div class="d">Quiz noté de 20 questions + 40 questions d'entraînement.</div></a>
+    <a href="#exercices"><div class="ic">✍️</div><div class="t">Exercices</div><div class="d">Modélisation et requêtes SQL inspirés des TD/TP, avec corrigés.</div></a>
+    <a href="#examens"><div class="ic">📝</div><div class="t">Examens</div><div class="d">L'examen et le DS 2025-2026, entièrement corrigés.</div></a>
+    <a href="#cours"><div class="ic">🎯</div><div class="t">Conseils d'examen</div><div class="d">Méthode, pièges classiques et points qui rapportent.</div></a>
+  </div>
+</header>
+
+<main class="wrap">
+<section id="cours">
+  <div class="h-eyebrow">Le cours</div>
+  <h2 class="sec">Résumé complet du cours</h2>
+  <p class="sec-desc">Le module se divise en deux grandes parties : la <strong>conception</strong> d'une base de données (du besoin au modèle relationnel) et le <strong>langage SQL</strong> (création, manipulation et interrogation des données).</p>
+
+  <div class="card tight">
+    <strong>Plan&nbsp;:</strong>
+    <ol style="margin:8px 0 0">
+      <li><a href="#c-intro">Concepts de base : BD, SGBD, démarche</a></li>
+      <li><a href="#c-dico">Le dictionnaire des données</a></li>
+      <li><a href="#c-mcd">Le MCD : modèle entité / association</a></li>
+      <li><a href="#c-card">Les cardinalités</a></li>
+      <li><a href="#c-norm">Vérification &amp; normalisation (1FN, 2FN, 3FN)</a></li>
+      <li><a href="#c-passage">Passage MCD → MPD / MLD (modèle relationnel)</a></li>
+      <li><a href="#c-sql">Le langage SQL : LDD, LMD, LCD</a></li>
+      <li><a href="#c-select">Interrogation : SELECT, jointures, sous-requêtes</a></li>
+      <li><a href="#c-vues">Vues, séquences et transactions</a></li>
+      <li><a href="#c-conseils">🎯 Conseils &amp; pièges d'examen</a></li>
+    </ol>
+  </div>
+
+  <h3 id="c-intro">1 · Concepts de base</h3>
+  <div class="card">
+    <p>Une <strong>base de données (BD)</strong> est un ensemble de données <em>structurées</em>, <em>automatisées</em> et stockées sur des supports accessibles par ordinateur.</p>
+    <p>Un <strong>SGBD</strong> (Système de Gestion de Base de Données) est l'ensemble de logiciels qui permet de <em>créer, manipuler et gérer</em> une base de données. <span class="note blue" style="display:inline-block;margin:6px 0">Exemples : <strong>Oracle, SQL Server, MySQL</strong>, PostgreSQL…</span></p>
+    <h4>Structure hiérarchique</h4>
+    <p>Base de données → <strong>Tables</strong> (relations) → <strong>Enregistrements</strong> (lignes / tuples) → <strong>Champs</strong> (colonnes / attributs).</p>
+    <h4>Démarche de création d'une BD</h4>
+    <ol>
+      <li><strong>Modélisation</strong> : analyser le problème et les besoins, produire les modèles (<strong>MCD → MLD → MPD</strong>) et vérifier la solution.</li>
+      <li><strong>Implémentation</strong> : utiliser un SGBD pour mettre en place le modèle final.</li>
+    </ol>
+    <div class="note">Retenir l'enchaînement : <strong>MCD</strong> (conceptuel, le « quoi ») → <strong>MLD/MPD</strong> (logique/physique, le « comment ») → <strong>SQL</strong> (implémentation).</div>
+  </div>
+
+  <h3 id="c-dico">2 · Le dictionnaire des données</h3>
+  <div class="card">
+    <p>C'est l'<strong>inventaire exhaustif</strong> des données du domaine étudié. Chaque donnée est décrite par :</p>
+    <ul>
+      <li>un <strong>identificateur unique</strong> ;</li>
+      <li>un <strong>type</strong> (numérique, alphanumérique, date, booléen…) et une <strong>taille</strong> ;</li>
+      <li>un <strong>mode d'obtention</strong> : donnée <em>mémorisée</em> ou <em>calculée</em> ;</li>
+      <li>une <strong>règle de calcul</strong> (pour les données calculées) ;</li>
+      <li>des <strong>contraintes d'intégrité</strong> : intervalle de valeurs, liste de valeurs…</li>
+    </ul>
+  </div>
+
+  <h3 id="c-mcd">3 · Le MCD — modèle entité / association</h3>
+  <div class="card">
+    <p>Le <strong>Modèle Conceptuel de Données</strong> décrit les données du système d'information <em>indépendamment</em> de tout choix d'implémentation.</p>
+    <table>
+      <tr><th>Concept</th><th>Définition</th><th>Exemple</th></tr>
+      <tr><td><strong>Occurrence</strong></td><td>Un objet concret ou abstrait ayant une existence propre (= une instance).</td><td>Le client « Dupond »</td></tr>
+      <tr><td><strong>Entité</strong></td><td>Ensemble d'occurrences décrites par les <em>mêmes</em> caractéristiques.</td><td>L'entité CLIENT</td></tr>
+      <tr><td><strong>Association</strong></td><td>Lien sémantique entre des entités.</td><td>PROPRIETAIRE(PERSONNE, VOITURE)</td></tr>
+      <tr><td><strong>Propriété</strong></td><td>Donnée élémentaire caractérisant une entité ou une association.</td><td>nom, prénom, adresse</td></tr>
+      <tr><td><strong>Identifiant</strong></td><td>Propriété (ou groupe) identifiant de façon <em>unique</em> chaque occurrence. <em>Souligné</em>.</td><td>N° immatriculation</td></tr>
+    </table>
+    <h4>Types d'associations</h4>
+    <ul>
+      <li><strong>Binaire</strong> : entre 2 entités (cas le plus fréquent, ≈ 80 %).</li>
+      <li><strong>Réflexive</strong> : une entité avec elle-même ; on ajoute des <em>noms de rôles</em>. Ex : CONJOINT(PERSONNE époux, PERSONNE épouse).</li>
+      <li><strong>n-aire</strong> (dimension n) : ex COURS(MATIERE, CLASSE, PROF). <em>Les dimensions élevées sont rares et révèlent souvent une faiblesse d'analyse.</em></li>
+    </ul>
+    <h4>Entité ou association ? Critères de choix</h4>
+    <ul>
+      <li>Une <strong>entité</strong> a une existence propre <em>et</em> un identifiant.</li>
+      <li>Une <strong>association</strong> n'existe que si ses extrémités existent et n'a pas d'identifiant explicite.</li>
+      <li>Une entité peut être associée à d'autres entités ; une association non.</li>
+    </ul>
+    <div class="note">Il n'existe pas une « solution » unique : un modèle exprime un point de vue. <strong>Le bon modèle est celui qui est accepté par les personnes concernées par le projet.</strong></div>
+  </div>
+
+  <h3 id="c-card">4 · Les cardinalités</h3>
+  <div class="card">
+    <p>Une cardinalité indique, pour chaque entité d'une association, les nombres <strong>minimum</strong> et <strong>maximum</strong> d'occurrences pouvant participer à la relation.</p>
+    <p>Le <strong>minimum</strong> vaut <strong>0</strong> ou <strong>1</strong>. Le <strong>maximum</strong> vaut <strong>1</strong> ou <strong>n</strong>. D'où 4 combinaisons :</p>
+    <table>
+      <tr><th>Cardinalité</th><th>Signification</th></tr>
+      <tr><td><code class="inline">0,1</code></td><td>au plus 1 (participation facultative, unique)</td></tr>
+      <tr><td><code class="inline">1,1</code></td><td>un et un seul (participation obligatoire, unique)</td></tr>
+      <tr><td><code class="inline">1,n</code></td><td>au moins 1</td></tr>
+      <tr><td><code class="inline">0,n</code></td><td>un nombre quelconque (0 ou plusieurs)</td></tr>
+    </table>
+    <p>Exemple : <code class="inline">PROPRIETAIRE(PERSONNE [0,n], VOITURE [1,1])</code> → une personne possède 0 à n voitures ; une voiture a 1 et 1 seul propriétaire.</p>
+    <div class="note">Un minimum à <strong>0</strong> signifie qu'on peut observer une occurrence d'entité <em>sans</em> occurrence d'association. Les cardinalités portent toute la <strong>sémantique</strong> du modèle (elles deviennent des contrôles dans le SGBD).</div>
+  </div>
+
+  <h3 id="c-norm">5 · Vérification &amp; normalisation</h3>
+  <div class="card">
+    <p>Objectif : <strong>contrôler la qualité du modèle</strong> et éliminer les incohérences (redondances, anomalies de mise à jour).</p>
+    <h4>Règle générale — pas de redondance</h4>
+    <p>Toute propriété ne doit apparaître <strong>qu'une seule fois</strong> dans le modèle (ni en double dans une entité, ni dispersée dans plusieurs entités sous des noms différents).</p>
+
+    <h4>La dépendance fonctionnelle (DF)</h4>
+    <p>On note <code class="inline">X → Y</code> : à une valeur de X correspond <em>une et une seule</em> valeur de Y (la réciproque n'est pas vraie). C'est l'outil de base de la normalisation.</p>
+
+    <h4>Les 3 formes normales</h4>
+    <table>
+      <tr><th>FN</th><th>Règle</th><th>On élimine…</th></tr>
+      <tr><td><strong>1FN</strong></td><td>Toute propriété est <strong>atomique</strong> (indivisible) et <strong>monovaluée</strong> : pour une occurrence, chaque propriété prend une seule valeur.</td><td>les valeurs multiples / groupes répétitifs</td></tr>
+      <tr><td><strong>2FN</strong></td><td>En 1FN <em>et</em> toute propriété dépend de la clé <strong>entière</strong> (dépendance <em>pleine</em>) — aucune partie de clé ne détermine une propriété.</td><td>les dépendances <em>partielles</em></td></tr>
+      <tr><td><strong>3FN</strong></td><td>En 2FN <em>et</em> toute propriété dépend <strong>directement</strong> de la clé — aucune dépendance via un autre attribut non-clé.</td><td>les dépendances <em>transitives</em></td></tr>
+    </table>
+    <div class="note blue"><strong>Mémo :</strong> 1FN = atomicité ; 2FN = clé <em>entière</em> ; 3FN = dépendance <em>directe</em>. « The key, the whole key, and nothing but the key. »</div>
+
+    <h4>Règles côté entités</h4>
+    <ul>
+      <li>Toute entité a un <strong>identifiant</strong>.</li>
+      <li>Chaque propriété est <strong>monovaluée</strong> (sinon → décomposer en 2 entités : ex. Employé / Enfant). ⇒ 1FN.</li>
+      <li>Toutes les propriétés dépendent de l'identifiant <strong>et uniquement de lui</strong> (⇒ 2FN &amp; 3FN). Ex. la DF <code class="inline">N°cin → Nom, Adresse</code> dans VOITURE contredit la règle → créer l'entité PROPRIETAIRE.</li>
+    </ul>
+    <h4>Règles côté associations</h4>
+    <ul>
+      <li>Chaque propriété d'association est monovaluée pour une occurrence.</li>
+      <li>Les propriétés portées par l'association dépendent de <strong>tous</strong> les identifiants des entités liées (et uniquement d'eux).</li>
+      <li><strong>Décomposition des n-aires</strong> : si une patte a une cardinalité <code class="inline">1,1</code>, on décompose en associations binaires.</li>
+      <li><strong>Suppression des associations transitives</strong> : toute association obtenue par transitivité d'autres associations peut être supprimée.</li>
+    </ul>
+  </div>
+
+  <h3 id="c-passage">6 · Passage MCD → MPD / MLD (modèle relationnel)</h3>
+  <div class="card">
+    <p>Le <strong>MPD</strong> (modèle physique) et sa description textuelle, le <strong>MLD</strong> (modèle logique : <code class="inline">TABLE(<u>clé</u>, attributs, #clé_étrangère)</code>), s'obtiennent par des <strong>règles de passage</strong> :</p>
+    <table>
+      <tr><th>Règle</th><th>Transformation</th></tr>
+      <tr><td><strong>R1</strong></td><td>Chaque <strong>entité</strong> devient une <strong>table</strong>.</td></tr>
+      <tr><td><strong>R2</strong></td><td>L'<strong>identifiant</strong> devient la <strong>clé primaire (PK)</strong>.</td></tr>
+      <tr><td><strong>R3</strong></td><td>Les <strong>attributs</strong> deviennent les <strong>colonnes</strong> (décomposer ceux non atomiques : Adresse → Rue, Ville, CP…).</td></tr>
+      <tr><td><strong>R4</strong></td><td>Une relation <strong>1:N</strong> → <strong>clé étrangère (FK)</strong> placée dans la table du côté <strong>(x,1)</strong> (cardinalité max = 1). La PK « migre » de la table <em>père</em> vers la table <em>fils</em>.</td></tr>
+      <tr><td><strong>R5</strong></td><td>Réflexive 1:N → ajout d'une FK dans la même table (sous un autre nom).</td></tr>
+      <tr><td><strong>R6</strong></td><td>Une relation <strong>N:M</strong> → une <strong>nouvelle table</strong> (table de jonction). Sa PK est <strong>composée</strong> des PK des deux tables ; les propriétés de l'association deviennent ses colonnes.</td></tr>
+    </table>
+    <p>Convention MLD : la clé primaire est <u>soulignée</u>, la clé étrangère est précédée de <code class="inline">#</code>.</p>
+    <pre><code><span class="com">-- Exemple de MLD (gestion magasin)</span>
+CLIENT(<u>No_Client</u>, Nom, Prenom, NoTel, Email)
+COMMANDE(<u>Ref_Commande</u>, Date_commande, Etat, #No_Client)
+PRODUIT(<u>Ref_Produit</u>, Designation, Prix_unitaire, Qte_stock)
+LIGNE_COMMANDE(<u>#Ref_Commande, #Ref_Produit</u>, Quantite)</code></pre>
+    <div class="note">Côté N:M : <strong>LIGNE_COMMANDE</strong> est la table de jonction, sa clé est composée des deux clés étrangères <code class="inline">(#Ref_Commande, #Ref_Produit)</code>.</div>
+  </div>
+
+  <h3 id="c-sql">7 · Le langage SQL</h3>
+  <div class="card">
+    <p><strong>SQL</strong> = <em>Structured Query Language</em>, standard depuis 1986, fondé sur l'<strong>algèbre relationnelle</strong>. Syntaxe étudiée : <strong>SQL*Plus (Oracle)</strong>. Chaque instruction se termine par <code class="inline">;</code>. SQL regroupe 3 sous-langages :</p>
+    <table>
+      <tr><th>Sous-langage</th><th>Rôle</th><th>Instructions</th></tr>
+      <tr><td><strong>LDD</strong> (Définition)</td><td>Définir/modifier la <em>structure</em></td><td>CREATE, ALTER, DROP, RENAME</td></tr>
+      <tr><td><strong>LMD</strong> (Manipulation)</td><td>Gérer/interroger les <em>données</em></td><td>INSERT, UPDATE, DELETE, SELECT</td></tr>
+      <tr><td><strong>LCD</strong> (Contrôle)</td><td>Droits d'accès &amp; transactions</td><td>GRANT, REVOKE, COMMIT, ROLLBACK</td></tr>
+    </table>
+
+    <h4>Types de données (Oracle)</h4>
+    <ul>
+      <li><code class="inline">NUMBER(n)</code> : entier à n chiffres — <code class="inline">NUMBER(n,m)</code> : réel (m décimales).</li>
+      <li><code class="inline">DATE</code> : format <code class="inline">'JJ-MM-AAAA'</code>.</li>
+      <li><code class="inline">VARCHAR(n)</code> : chaîne ≤ n caractères (espaces de fin supprimés) — <code class="inline">CHAR(n)</code> : longueur fixe.</li>
+    </ul>
+
+    <h4>LDD — créer et modifier la structure</h4>
+    <pre><code><span class="kw">CREATE TABLE</span> Client (
+  NumCli   <span class="kw">NUMBER</span>(3),
+  Nom      <span class="kw">VARCHAR</span>(30) <span class="kw">NOT NULL</span>,
+  DateNaiss <span class="kw">DATE</span>,
+  Salaire  <span class="kw">NUMBER</span>(8,2),
+  NumEmp   <span class="kw">NUMBER</span>(3),
+  <span class="kw">CONSTRAINT</span> pk_cli <span class="kw">PRIMARY KEY</span> (NumCli),
+  <span class="kw">CONSTRAINT</span> fk_emp <span class="kw">FOREIGN KEY</span> (NumEmp) <span class="kw">REFERENCES</span> Employeur(NumEmp),
+  <span class="kw">CONSTRAINT</span> ck_sal <span class="kw">CHECK</span> (Salaire &gt; 0)
+);</code></pre>
+    <p>Les <strong>contraintes d'intégrité</strong> : <code class="inline">PRIMARY KEY</code>, <code class="inline">FOREIGN KEY … REFERENCES</code>, <code class="inline">CHECK(condition)</code>, <code class="inline">NOT NULL</code>, <code class="inline">UNIQUE</code>.</p>
+    <pre><code><span class="com">-- Maintenance de la structure</span>
+<span class="kw">RENAME</span> Ordre <span class="kw">TO</span> Commande;
+<span class="kw">CREATE</span> [<span class="kw">UNIQUE</span>] <span class="kw">INDEX</span> Iclient <span class="kw">ON</span> Client(NumCli);
+<span class="kw">ALTER TABLE</span> Client <span class="kw">ADD</span> (tel <span class="kw">NUMBER</span>(8));
+<span class="kw">ALTER TABLE</span> Client <span class="kw">MODIFY</span> (tel <span class="kw">NUMBER</span>(10));
+<span class="kw">ALTER TABLE</span> Client <span class="kw">ADD CONSTRAINT</span> cd_cp <span class="kw">CHECK</span> (Cp <span class="kw">BETWEEN</span> 1000 <span class="kw">AND</span> 9999);
+<span class="kw">ALTER TABLE</span> Client <span class="kw">DROP CONSTRAINT</span> cd_cp;
+<span class="kw">ALTER TABLE</span> Client <span class="kw">DROP COLUMN</span> tel;
+<span class="kw">DROP TABLE</span> Client;   <span class="com">-- supprime données + schéma</span></code></pre>
+    <div class="note">Pour créer/supprimer : respecter l'ordre <strong>père puis fils</strong> (à cause des clés étrangères). À la suppression, c'est l'inverse (fils puis père).</div>
+
+    <h4>LMD — mettre à jour les données</h4>
+    <pre><code><span class="kw">INSERT INTO</span> Produit <span class="kw">VALUES</span> (400, <span class="str">'Nouveau produit'</span>, 78.90);
+<span class="kw">UPDATE</span> Client <span class="kw">SET</span> Nom = <span class="str">'Bjaoui'</span> <span class="kw">WHERE</span> NumCli = 3;
+<span class="kw">DELETE FROM</span> Client <span class="kw">WHERE</span> Ville = <span class="str">'Tunis'</span>;</code></pre>
+  </div>
+
+  <h3 id="c-select">8 · Interrogation : SELECT, jointures, sous-requêtes</h3>
+  <div class="card">
+    <h4>Structure générale</h4>
+    <pre><code><span class="kw">SELECT</span> [<span class="kw">ALL</span>|<span class="kw">DISTINCT</span>] attribut(s)
+<span class="kw">FROM</span>   table(s)
+[<span class="kw">WHERE</span>  condition]
+[<span class="kw">GROUP BY</span> attribut(s) [<span class="kw">HAVING</span> condition]]
+[<span class="kw">ORDER BY</span> attribut(s) [<span class="kw">ASC</span>|<span class="kw">DESC</span>]];</code></pre>
+    <p><strong>Opérateurs de la clause WHERE :</strong> <code class="inline">= &lt; &gt; &lt;= &gt;= &lt;&gt;</code>, <code class="inline">BETWEEN … AND …</code>, <code class="inline">IN (…)</code>, <code class="inline">LIKE</code> (<code class="inline">%</code> = n caractères, <code class="inline">_</code> = 1 caractère), <code class="inline">IS NULL</code>. Tous se nient avec <code class="inline">NOT</code>.</p>
+    <pre><code><span class="kw">SELECT</span> * <span class="kw">FROM</span> Produit <span class="kw">WHERE</span> PrixUni <span class="kw">BETWEEN</span> 50 <span class="kw">AND</span> 100;
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> Client  <span class="kw">WHERE</span> Ville <span class="kw">LIKE</span> <span class="str">'Menzel%'</span>;
+<span class="kw">SELECT</span> Prenom <span class="kw">FROM</span> Client <span class="kw">WHERE</span> Nom <span class="kw">IN</span> (<span class="str">'Hsoumi'</span>,<span class="str">'Ferjani'</span>);
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> Commande <span class="kw">WHERE</span> Quantite <span class="kw">IS NULL</span>;</code></pre>
+
+    <h4>Fonctions d'agrégat</h4>
+    <p><code class="inline">COUNT()</code>, <code class="inline">SUM()</code>, <code class="inline">AVG()</code>, <code class="inline">MIN()</code>, <code class="inline">MAX()</code>, <code class="inline">VARIANCE()</code>, <code class="inline">STDDEV()</code>. Combinées à <code class="inline">DISTINCT</code> pour compter sans doublons.</p>
+    <pre><code><span class="kw">SELECT</span> <span class="kw">AVG</span>(PrixUni) <span class="kw">FROM</span> Produit;
+<span class="kw">SELECT</span> <span class="kw">COUNT</span>(<span class="kw">DISTINCT</span> NumCli) <span class="kw">FROM</span> Commande;  <span class="com">-- clients distincts</span></code></pre>
+
+    <h4>Groupement — GROUP BY … HAVING</h4>
+    <pre><code><span class="kw">SELECT</span> NumProd, <span class="kw">AVG</span>(Quantite)
+<span class="kw">FROM</span> Commande
+<span class="kw">GROUP BY</span> NumProd
+<span class="kw">HAVING</span> <span class="kw">COUNT</span>(*) &gt; 3;</code></pre>
+    <div class="note"><strong>WHERE</strong> filtre les <em>lignes</em> avant le groupement ; <strong>HAVING</strong> filtre les <em>groupes</em> après. <code class="inline">HAVING</code> ne s'utilise <em>qu'avec</em> <code class="inline">GROUP BY</code>. Tout attribut du SELECT non agrégé doit figurer dans le GROUP BY.</div>
+
+    <h4>Les jointures</h4>
+    <p>Une jointure extrait des données de plusieurs tables ; condition exprimée dans <code class="inline">WHERE</code> ou <code class="inline">ON</code>.</p>
+    <table>
+      <tr><th>Type</th><th>Description</th></tr>
+      <tr><td><strong>Interne</strong> (INNER JOIN)</td><td>Ne retourne que les lignes qui <em>satisfont</em> la condition.</td></tr>
+      <tr><td><strong>Externe gauche</strong> (LEFT)</td><td>Toutes les lignes de A + celles de B qui correspondent (NULL sinon).</td></tr>
+      <tr><td><strong>Externe droite</strong> (RIGHT)</td><td>Toutes les lignes de B + correspondances de A.</td></tr>
+      <tr><td><strong>Externe complète</strong> (FULL)</td><td>Toutes les lignes des deux tables.</td></tr>
+      <tr><td><strong>Naturelle</strong> (NATURAL)</td><td>Jointure automatique sur <em>toutes</em> les colonnes de même nom.</td></tr>
+      <tr><td><strong>Auto-jointure</strong></td><td>Jointure d'une table avec elle-même (réflexivité, via alias).</td></tr>
+      <tr><td><strong>Produit cartésien</strong></td><td>Condition oubliée/incorrecte → n1×n2 lignes (à éviter !).</td></tr>
+    </table>
+    <pre><code><span class="com">-- Jointure interne (2 écritures équivalentes)</span>
+<span class="kw">SELECT</span> Nom, Date, Quantite <span class="kw">FROM</span> Client, Commande
+<span class="kw">WHERE</span> Client.NumCli = Commande.NumCli;
+
+<span class="kw">SELECT</span> Nom, Date, Quantite <span class="kw">FROM</span> Client
+<span class="kw">INNER JOIN</span> Commande <span class="kw">ON</span> Client.NumCli = Commande.NumCli;
+
+<span class="com">-- Jointure externe gauche</span>
+<span class="kw">SELECT</span> first_name, department_name <span class="kw">FROM</span> Employees
+<span class="kw">LEFT OUTER JOIN</span> Departments <span class="kw">ON</span> Employees.dep_id = Departments.dep_id;</code></pre>
+
+    <h4>Sous-requêtes (requêtes imbriquées)</h4>
+    <ul>
+      <li><code class="inline">IN</code> / <code class="inline">NOT IN</code> : appartenance à un ensemble de valeurs.</li>
+      <li><code class="inline">EXISTS</code> / <code class="inline">NOT EXISTS</code> : test d'existence (au moins une / aucune ligne).</li>
+      <li><code class="inline">&gt; ALL</code> : supérieur à <em>toutes</em> les valeurs — <code class="inline">&gt; ANY</code> : supérieur à <em>au moins une</em>.</li>
+    </ul>
+    <pre><code><span class="kw">SELECT</span> Nom <span class="kw">FROM</span> Client
+<span class="kw">WHERE</span> NumCli <span class="kw">IN</span> (<span class="kw">SELECT</span> NumCli <span class="kw">FROM</span> Commande <span class="kw">WHERE</span> Date = <span class="str">'23-09-1999'</span>);
+
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> Client C1
+<span class="kw">WHERE</span> <span class="kw">EXISTS</span> (<span class="kw">SELECT</span> * <span class="kw">FROM</span> Commande C2 <span class="kw">WHERE</span> C1.NumCli = C2.NumCli);</code></pre>
+
+    <h4>Opérations ensemblistes</h4>
+    <p><code class="inline">UNION</code> (∪, sans doublons), <code class="inline">INTERSECT</code> (∩), <code class="inline">MINUS</code> (différence ; <em>EXCEPT</em> sous SQL Server). Les deux SELECT doivent avoir des colonnes compatibles.</p>
+    <pre><code><span class="kw">SELECT</span> NumProd <span class="kw">FROM</span> Produit <span class="kw">WHERE</span> PrixUni &lt; 100
+<span class="kw">MINUS</span>
+<span class="kw">SELECT</span> NumProd <span class="kw">FROM</span> Commande <span class="kw">WHERE</span> NumCli = 2;</code></pre>
+  </div>
+
+  <h3 id="c-vues">9 · Vues, séquences &amp; transactions</h3>
+  <div class="card">
+    <h4>Les vues</h4>
+    <p>Une <strong>vue</strong> est une table <em>logique</em> définie sur une ou plusieurs tables/vues. <strong>Seule la définition (la requête) est stockée</strong>, pas les données. Utile pour : simplifier des requêtes complexes, présenter les données différemment, et <strong>sécuriser</strong> l'accès (masquer lignes/colonnes).</p>
+    <table>
+      <tr><th>Vue simple</th><th>Vue complexe</th></tr>
+      <tr><td>Une seule table, sans fonction ni groupement</td><td>Plusieurs tables, avec fonctions/groupements</td></tr>
+      <tr><td>Permet INSERT / UPDATE / DELETE</td><td><strong>N'autorise pas</strong> les LMD</td></tr>
+    </table>
+    <pre><code><span class="kw">CREATE</span> [<span class="kw">OR REPLACE</span>] <span class="kw">VIEW</span> VF1 <span class="kw">AS</span>
+  <span class="kw">SELECT</span> NF, NomF, Ville <span class="kw">FROM</span> Fournisseur <span class="kw">WHERE</span> Ville = <span class="str">'Tunis'</span>
+  <span class="kw">WITH CHECK OPTION</span>;   <span class="com">-- n'autorise INSERT/UPDATE que si la condition WHERE reste vraie</span>
+<span class="com">-- WITH READ ONLY : aucune opération LMD possible</span>
+<span class="kw">DROP VIEW</span> VF1;</code></pre>
+    <p><strong>Restrictions de mise à jour via une vue :</strong> pas de <code class="inline">DISTINCT</code>, une seule table dans le FROM, pas d'attribut dérivé, pas de <code class="inline">GROUP BY</code>/<code class="inline">HAVING</code>.</p>
+
+    <h4>Les séquences</h4>
+    <p>Une <strong>séquence</strong> génère automatiquement des nombres uniques (souvent pour une clé primaire), partageable entre tables/utilisateurs.</p>
+    <pre><code><span class="kw">CREATE SEQUENCE</span> seq1
+  <span class="kw">INCREMENT BY</span> 10 <span class="kw">START WITH</span> 10
+  <span class="kw">NOMAXVALUE</span> <span class="kw">NOCYCLE</span>;
+<span class="kw">INSERT INTO</span> Projet <span class="kw">VALUES</span> (seq1.<span class="kw">NEXTVAL</span>, <span class="str">'J1'</span>, <span class="str">'Tunis'</span>);
+<span class="com">-- NEXTVAL = valeur suivante ; CURRVAL = valeur courante</span></code></pre>
+
+    <h4>Les transactions</h4>
+    <p><code class="inline">COMMIT</code> valide (rend permanentes) les modifications ; <code class="inline">ROLLBACK</code> les annule jusqu'au dernier COMMIT. <em>Quitter la session déclenche un COMMIT implicite</em> — après reconnexion, ROLLBACK n'annule plus les données déjà validées.</p>
+  </div>
+
+  <h3 id="c-conseils">🎯 Conseils &amp; pièges d'examen</h3>
+  <div class="card">
+    <ul>
+      <li><strong>Normalisation :</strong> écrivez d'abord toutes les <strong>DF</strong>, calculez la <strong>clé</strong> (fermeture), puis cherchez les dépendances <em>partielles</em> (→ 2FN) et <em>transitives</em> (→ 3FN). <em>Justifiez chaque étape.</em></li>
+      <li><strong>Cardinalités :</strong> lisez « 1 X est lié à combien de Y, au minimum / au maximum ? ». Le min à 0 = facultatif.</li>
+      <li><strong>Passage MLD :</strong> la FK se place toujours du côté <strong>(x,1)</strong> ; une relation N:M crée <strong>toujours</strong> une table de jonction à clé composée.</li>
+      <li><strong>SQL :</strong> n'oubliez pas la <strong>condition de jointure</strong> (sinon produit cartésien). Nommez vos <strong>contraintes</strong>. <code class="inline">HAVING</code> uniquement avec <code class="inline">GROUP BY</code>.</li>
+      <li><strong>« au moins une » → <code class="inline">EXISTS</code>/<code class="inline">IN</code> ; « aucune » → <code class="inline">NOT EXISTS</code>/<code class="inline">MINUS</code> ; « uniquement » → <code class="inline">MINUS</code> ; « tous/chacune » → <code class="inline">&gt; ALL</code>.</strong></li>
+      <li><strong>Ordre de création</strong> des tables : pères avant fils ; <strong>insertion</strong> aussi.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="fiches">
+  <div class="h-eyebrow">Fiches de révision</div>
+  <h2 class="sec">Cartes recto / verso</h2>
+  <p class="sec-desc">Cliquez sur une carte pour révéler la réponse. Idéal pour la mémorisation active des définitions et règles clés.</p>
+  <div class="cards-grid">
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">Qu'est-ce qu'un SGBD ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">Concepts</div><div class="a">Système de Gestion de Base de Données : ensemble de logiciels permettant de créer, manipuler et gérer une BD. Ex : Oracle, MySQL, SQL Server.</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">Démarche de création d'une BD ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">Concepts</div><div class="a">1) Modélisation (MCD → MLD → MPD + vérification) · 2) Implémentation dans un SGBD.</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">Différence occurrence / entité ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">MCD</div><div class="a">L'<b>occurrence</b> est un objet précis (« Dupond ») ; l'<b>entité</b> est l'ensemble des occurrences décrites par les mêmes caractéristiques (CLIENT).</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">Qu'est-ce qu'un identifiant ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">MCD</div><div class="a">Propriété (ou groupe) qui identifie de façon <b>unique</b> chaque occurrence d'une entité. On le <u>souligne</u>. Devient la clé primaire au MLD.</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">Entité ou association : comment choisir ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">MCD</div><div class="a">Une <b>entité</b> a une existence propre + un identifiant. Une <b>association</b> n'existe que si ses extrémités existent et n'a pas d'identifiant explicite.</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">Les 4 cardinalités possibles ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">Cardinalités</div><div class="a"><b>0,1</b> au plus 1 · <b>1,1</b> un seul · <b>1,n</b> au moins 1 · <b>0,n</b> quelconque. Min ∈ {0,1}, Max ∈ {1,n}.</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">Que signifie une cardinalité min = 0 ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">Cardinalités</div><div class="a">On peut observer une occurrence d'entité <b>sans</b> occurrence d'association (participation facultative).</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">Qu'est-ce qu'une dépendance fonctionnelle X→Y ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">Normalisation</div><div class="a">À une valeur de X correspond <b>une et une seule</b> valeur de Y (la réciproque n'est pas forcément vraie).</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">Définition de la 1FN ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">Normalisation</div><div class="a">Toutes les propriétés sont <b>atomiques</b> (indivisibles) et <b>monovaluées</b> : une seule valeur par occurrence. Pas de valeurs multiples.</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">Définition de la 2FN ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">Normalisation</div><div class="a">En 1FN + toute propriété dépend de la clé <b>entière</b> (dépendance pleine). On élimine les dépendances <b>partielles</b> (sur une partie de la clé).</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">Définition de la 3FN ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">Normalisation</div><div class="a">En 2FN + toute propriété dépend <b>directement</b> de la clé. On élimine les dépendances <b>transitives</b> (via un attribut non-clé).</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">Mémo des 3 formes normales ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">Normalisation</div><div class="a">« The <b>key</b> (1FN atomique), the <b>whole</b> key (2FN clé entière), and <b>nothing but</b> the key (3FN directe). »</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">Règle de passage R4 (relation 1:N) ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">MCD→MLD</div><div class="a">La relation devient une <b>clé étrangère</b>, placée dans la table du côté de cardinalité max = 1 (côté x,1). La PK migre du père vers le fils.</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">Règle de passage R6 (relation N:M) ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">MCD→MLD</div><div class="a">Création d'une <b>nouvelle table</b> (jonction). Sa clé primaire est <b>composée</b> des PK des deux tables ; les propriétés de l'association deviennent ses colonnes.</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">Notation du MLD (PK / FK) ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">MCD→MLD</div><div class="a">Clé primaire <u>soulignée</u> ; clé étrangère précédée de <b>#</b>. Ex : COMMANDE(<u>Ref</u>, Date, #No_Client).</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">Les 3 sous-langages de SQL ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">SQL</div><div class="a"><b>LDD</b> (CREATE/ALTER/DROP) · <b>LMD</b> (INSERT/UPDATE/DELETE/SELECT) · <b>LCD</b> (GRANT/REVOKE, COMMIT/ROLLBACK).</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">Les types Oracle de base ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">SQL · LDD</div><div class="a">NUMBER(n) / NUMBER(n,m), DATE ('JJ-MM-AAAA'), VARCHAR(n), CHAR(n).</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">Les contraintes d'intégrité en SQL ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">SQL · LDD</div><div class="a">PRIMARY KEY, FOREIGN KEY … REFERENCES, CHECK(condition), NOT NULL, UNIQUE.</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">ALTER TABLE : que peut-on faire ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">SQL · LDD</div><div class="a">ADD (colonne), MODIFY (type), ADD/DROP CONSTRAINT, DROP COLUMN, RENAME COLUMN.</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">Caractères jokers de LIKE ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">SQL · SELECT</div><div class="a"><b>%</b> = n caractères quelconques · <b>_</b> = exactement 1 caractère. Ex : '_o%' = 2ᵉ lettre = o.</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">WHERE vs HAVING ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">SQL · SELECT</div><div class="a"><b>WHERE</b> filtre les lignes <i>avant</i> le groupement ; <b>HAVING</b> filtre les groupes <i>après</i>. HAVING uniquement avec GROUP BY.</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">Les fonctions d'agrégat ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">SQL · SELECT</div><div class="a">COUNT, SUM, AVG, MIN, MAX, VARIANCE, STDDEV. Avec DISTINCT pour ignorer les doublons.</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">Jointure interne vs externe ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">SQL · Jointures</div><div class="a"><b>Interne</b> : seulement les lignes qui satisfont la condition. <b>Externe</b> (LEFT/RIGHT/FULL) : garde aussi les lignes sans correspondance (NULL).</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">Qu'est-ce qu'un produit cartésien ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">SQL · Jointures</div><div class="a">Résultat quand la condition de jointure est oubliée/incorrecte : n1 × n2 lignes. À éviter !</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">ALL vs ANY ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">SQL · Sous-requêtes</div><div class="a"><b>&gt; ALL</b> : supérieur à <i>toutes</i> les valeurs. <b>&gt; ANY</b> : supérieur à <i>au moins une</i> valeur.</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">UNION, INTERSECT, MINUS ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">SQL · Ensembles</div><div class="a">∪ réunion (sans doublons), ∩ intersection, différence (MINUS = EXCEPT sous SQL Server).</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">Qu'est-ce qu'une vue ? Stocke-t-elle des données ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">SQL · Vues</div><div class="a">Table logique sur d'autres tables/vues. <b>Seule la définition (requête) est stockée</b>, pas les données. Sert à simplifier et sécuriser.</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">WITH CHECK OPTION vs WITH READ ONLY ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">SQL · Vues</div><div class="a"><b>CHECK OPTION</b> : n'autorise INSERT/UPDATE que si la condition WHERE reste vraie. <b>READ ONLY</b> : aucune opération LMD possible.</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">À quoi sert une séquence ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">SQL · Séquences</div><div class="a">Générer automatiquement des nombres uniques (souvent une clé primaire). NEXTVAL = suivant, CURRVAL = courant.</div></div>
+    </div></button>
+
+    <button class="flip"><div class="flip-inner">
+      <div class="flip-face flip-front"><div class="q">COMMIT vs ROLLBACK ?</div><div class="hint">cliquer pour retourner</div></div>
+      <div class="flip-face flip-back"><div class="flip-cat">SQL · Transactions</div><div class="a"><b>COMMIT</b> valide définitivement les modifications. <b>ROLLBACK</b> les annule jusqu'au dernier COMMIT. Quitter la session = COMMIT implicite.</div></div>
+    </div></button>
+
+  </div>
+</section>
+
+<section id="qcm">
+  <div class="h-eyebrow">QCM</div>
+  <h2 class="sec">Questions à choix multiple</h2>
+  <p class="sec-desc">60 questions corrigées. Les <strong>20 premières forment un quiz noté</strong> (votre score se calcule en haut). Les 40 suivantes sont une banque d'entraînement. Cliquez sur une réponse : la bonne s'affiche en vert et l'explication apparaît.</p>
+
+  <div class="quizbar">
+    <span style="font-size:22px">🏆</span>
+    <div><div class="score" id="qScore">0 / 20</div><div class="ex-meta" id="qSub" style="margin:0">Quiz noté — 20 questions</div></div>
+    <div class="bar"><i id="qBar"></i></div>
+  </div>
+
+  <h3>Partie A · Quiz noté (20 questions)</h3>
+
+  <div class="qcm" data-quiz="1" data-correct="c">
+    <p class="q"><span class="n">1</span>Un SGBD est…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> un ensemble de données structurées</button>
+      <button class="opt" data-key="b"><span class="k">B</span> un langage de requêtes</button>
+      <button class="opt" data-key="c"><span class="k">C</span> un ensemble de logiciels pour créer, manipuler et gérer une base de données</button>
+      <button class="opt" data-key="d"><span class="k">D</span> un type de clé primaire</button>
+    </div>
+    <div class="explain"><b>Réponse : C.</b> Le SGBD (Oracle, MySQL…) est le logiciel ; l'ensemble de données structurées est la <i>base de données</i> elle-même (réponse A).</div>
+  </div>
+
+  <div class="qcm" data-quiz="1" data-correct="b">
+    <p class="q"><span class="n">2</span>Dans un MCD, l'identifiant d'une entité…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> peut prendre plusieurs valeurs</button>
+      <button class="opt" data-key="b"><span class="k">B</span> identifie de façon unique chaque occurrence</button>
+      <button class="opt" data-key="c"><span class="k">C</span> est toujours une clé étrangère</button>
+      <button class="opt" data-key="d"><span class="k">D</span> est facultatif</button>
+    </div>
+    <div class="explain"><b>Réponse : B.</b> L'identifiant (souligné) identifie de manière unique chaque occurrence ; toute entité doit en posséder un. Il devient la clé primaire au MLD.</div>
+  </div>
+
+  <div class="qcm" data-quiz="1" data-correct="a">
+    <p class="q"><span class="n">3</span>La cardinalité <code class="inline">1,1</code> signifie…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> un et un seul</button>
+      <button class="opt" data-key="b"><span class="k">B</span> au moins un</button>
+      <button class="opt" data-key="c"><span class="k">C</span> au plus un</button>
+      <button class="opt" data-key="d"><span class="k">D</span> un nombre quelconque</button>
+    </div>
+    <div class="explain"><b>Réponse : A.</b> 1,1 = participation obligatoire et unique. (au moins un = 1,n ; au plus un = 0,1 ; quelconque = 0,n.)</div>
+  </div>
+
+  <div class="qcm" data-quiz="1" data-correct="d">
+    <p class="q"><span class="n">4</span>La 1ʳᵉ forme normale (1FN) impose que…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> toute propriété dépende de la clé entière</button>
+      <button class="opt" data-key="b"><span class="k">B</span> il n'y ait pas de dépendance transitive</button>
+      <button class="opt" data-key="c"><span class="k">C</span> chaque table ait une clé étrangère</button>
+      <button class="opt" data-key="d"><span class="k">D</span> chaque propriété soit atomique et monovaluée</button>
+    </div>
+    <div class="explain"><b>Réponse : D.</b> 1FN = atomicité + une seule valeur par occurrence. (A = 2FN, B = 3FN.)</div>
+  </div>
+
+  <div class="qcm" data-quiz="1" data-correct="b">
+    <p class="q"><span class="n">5</span>La 2FN élimine les dépendances…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> transitives</button>
+      <button class="opt" data-key="b"><span class="k">B</span> partielles (sur une partie de la clé)</button>
+      <button class="opt" data-key="c"><span class="k">C</span> circulaires</button>
+      <button class="opt" data-key="d"><span class="k">D</span> multivaluées</button>
+    </div>
+    <div class="explain"><b>Réponse : B.</b> La 2FN exige une dépendance <i>pleine</i> : aucune propriété ne dépend d'une <i>partie</i> de la clé. Les dépendances transitives sont éliminées par la 3FN.</div>
+  </div>
+
+  <div class="qcm" data-quiz="1" data-correct="c">
+    <p class="q"><span class="n">6</span>La 3FN élimine les dépendances…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> partielles</button>
+      <button class="opt" data-key="b"><span class="k">B</span> multivaluées</button>
+      <button class="opt" data-key="c"><span class="k">C</span> transitives (via un attribut non-clé)</button>
+      <button class="opt" data-key="d"><span class="k">D</span> fonctionnelles</button>
+    </div>
+    <div class="explain"><b>Réponse : C.</b> En 3FN, toute propriété dépend <i>directement</i> de la clé, jamais par l'intermédiaire d'un autre attribut non-clé.</div>
+  </div>
+
+  <div class="qcm" data-quiz="1" data-correct="a">
+    <p class="q"><span class="n">7</span>Lors du passage MCD→MLD, une relation <strong>1:N</strong> se traduit par une clé étrangère placée…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> dans la table du côté de cardinalité maximum 1</button>
+      <button class="opt" data-key="b"><span class="k">B</span> dans la table du côté de cardinalité maximum n</button>
+      <button class="opt" data-key="c"><span class="k">C</span> dans une nouvelle table</button>
+      <button class="opt" data-key="d"><span class="k">D</span> dans les deux tables</button>
+    </div>
+    <div class="explain"><b>Réponse : A.</b> La FK va du côté (x,1) : la table « fils » reçoit la clé primaire de la table « père ».</div>
+  </div>
+
+  <div class="qcm" data-quiz="1" data-correct="d">
+    <p class="q"><span class="n">8</span>Une relation <strong>N:M</strong> (plusieurs à plusieurs) se traduit par…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> une clé étrangère dans une des deux tables</button>
+      <button class="opt" data-key="b"><span class="k">B</span> une vue</button>
+      <button class="opt" data-key="c"><span class="k">C</span> une séquence</button>
+      <button class="opt" data-key="d"><span class="k">D</span> une nouvelle table dont la clé est composée des deux clés primaires</button>
+    </div>
+    <div class="explain"><b>Réponse : D.</b> On crée une table de jonction ; sa PK est la concaténation des PK des deux tables, et les propriétés de l'association deviennent ses colonnes.</div>
+  </div>
+
+  <div class="qcm" data-quiz="1" data-correct="b">
+    <p class="q"><span class="n">9</span>Quelle instruction relève du <strong>LDD</strong> ?</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> SELECT</button>
+      <button class="opt" data-key="b"><span class="k">B</span> CREATE TABLE</button>
+      <button class="opt" data-key="c"><span class="k">C</span> UPDATE</button>
+      <button class="opt" data-key="d"><span class="k">D</span> INSERT</button>
+    </div>
+    <div class="explain"><b>Réponse : B.</b> CREATE/ALTER/DROP = LDD (structure). SELECT/INSERT/UPDATE/DELETE = LMD (données).</div>
+  </div>
+
+  <div class="qcm" data-quiz="1" data-correct="c">
+    <p class="q"><span class="n">10</span>Quelle clause filtre les <strong>groupes</strong> après un GROUP BY ?</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> WHERE</button>
+      <button class="opt" data-key="b"><span class="k">B</span> ORDER BY</button>
+      <button class="opt" data-key="c"><span class="k">C</span> HAVING</button>
+      <button class="opt" data-key="d"><span class="k">D</span> DISTINCT</button>
+    </div>
+    <div class="explain"><b>Réponse : C.</b> WHERE filtre les lignes <i>avant</i> regroupement ; HAVING filtre les groupes <i>après</i>, et s'utilise uniquement avec GROUP BY.</div>
+  </div>
+
+  <div class="qcm" data-quiz="1" data-correct="a">
+    <p class="q"><span class="n">11</span>La condition <code class="inline">WHERE Ville LIKE 'Menzel%'</code> sélectionne les villes…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> qui commencent par « Menzel »</button>
+      <button class="opt" data-key="b"><span class="k">B</span> qui finissent par « Menzel »</button>
+      <button class="opt" data-key="c"><span class="k">C</span> qui contiennent « Menzel » n'importe où</button>
+      <button class="opt" data-key="d"><span class="k">D</span> exactement égales à « Menzel »</button>
+    </div>
+    <div class="explain"><b>Réponse : A.</b> <code class="inline">%</code> à la fin = n'importe quelle suite après « Menzel ». Pour « contient » on écrit <code class="inline">'%Menzel%'</code>.</div>
+  </div>
+
+  <div class="qcm" data-quiz="1" data-correct="b">
+    <p class="q"><span class="n">12</span><code class="inline">COUNT(DISTINCT NumCli)</code> renvoie…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> le nombre total de lignes</button>
+      <button class="opt" data-key="b"><span class="k">B</span> le nombre de clients distincts</button>
+      <button class="opt" data-key="c"><span class="k">C</span> la somme des NumCli</button>
+      <button class="opt" data-key="d"><span class="k">D</span> le plus grand NumCli</button>
+    </div>
+    <div class="explain"><b>Réponse : B.</b> DISTINCT élimine les doublons : chaque client n'est compté qu'une fois, même s'il a passé plusieurs commandes.</div>
+  </div>
+
+  <div class="qcm" data-quiz="1" data-correct="d">
+    <p class="q"><span class="n">13</span>Oublier la condition de jointure entre deux tables produit…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> une erreur de syntaxe</button>
+      <button class="opt" data-key="b"><span class="k">B</span> une jointure externe</button>
+      <button class="opt" data-key="c"><span class="k">C</span> un résultat vide</button>
+      <button class="opt" data-key="d"><span class="k">D</span> un produit cartésien (n1 × n2 lignes)</button>
+    </div>
+    <div class="explain"><b>Réponse : D.</b> Sans condition (ou avec une condition incorrecte), chaque ligne de la table 1 est jointe à toutes celles de la table 2.</div>
+  </div>
+
+  <div class="qcm" data-quiz="1" data-correct="c">
+    <p class="q"><span class="n">14</span>Une vue…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> stocke physiquement une copie des données</button>
+      <button class="opt" data-key="b"><span class="k">B</span> est toujours modifiable en INSERT/UPDATE</button>
+      <button class="opt" data-key="c"><span class="k">C</span> ne stocke que sa définition (la requête)</button>
+      <button class="opt" data-key="d"><span class="k">D</span> remplace une table de jonction</button>
+    </div>
+    <div class="explain"><b>Réponse : C.</b> Seule la requête est enregistrée ; les données restent dans les tables sources. Une vue complexe n'autorise pas les LMD.</div>
+  </div>
+
+  <div class="qcm" data-quiz="1" data-correct="a">
+    <p class="q"><span class="n">15</span>Une vue créée <code class="inline">WITH READ ONLY</code>…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> n'autorise aucune opération LMD</button>
+      <button class="opt" data-key="b"><span class="k">B</span> autorise seulement les INSERT</button>
+      <button class="opt" data-key="c"><span class="k">C</span> supprime la table source</button>
+      <button class="opt" data-key="d"><span class="k">D</span> rend la vue invisible</button>
+    </div>
+    <div class="explain"><b>Réponse : A.</b> READ ONLY = consultation seule. À distinguer de WITH CHECK OPTION (autorise INSERT/UPDATE si la condition WHERE reste vraie).</div>
+  </div>
+
+  <div class="qcm" data-quiz="1" data-correct="b">
+    <p class="q"><span class="n">16</span><code class="inline">seq1.NEXTVAL</code> renvoie…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> la valeur courante de la séquence</button>
+      <button class="opt" data-key="b"><span class="k">B</span> la valeur suivante de la séquence</button>
+      <button class="opt" data-key="c"><span class="k">C</span> la valeur maximale</button>
+      <button class="opt" data-key="d"><span class="k">D</span> un nombre aléatoire</button>
+    </div>
+    <div class="explain"><b>Réponse : B.</b> NEXTVAL incrémente puis renvoie la nouvelle valeur ; CURRVAL renvoie la valeur courante.</div>
+  </div>
+
+  <div class="qcm" data-quiz="1" data-correct="c">
+    <p class="q"><span class="n">17</span>La commande <code class="inline">COMMIT</code>…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> annule les dernières modifications</button>
+      <button class="opt" data-key="b"><span class="k">B</span> supprime une table</button>
+      <button class="opt" data-key="c"><span class="k">C</span> valide définitivement les modifications</button>
+      <button class="opt" data-key="d"><span class="k">D</span> crée une sauvegarde de la base</button>
+    </div>
+    <div class="explain"><b>Réponse : C.</b> COMMIT rend les changements permanents ; ROLLBACK les annule jusqu'au dernier COMMIT.</div>
+  </div>
+
+  <div class="qcm" data-quiz="1" data-correct="d">
+    <p class="q"><span class="n">18</span><code class="inline">WHERE Quantite &gt; ALL (…)</code> sélectionne les quantités supérieures…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> à au moins une valeur de l'ensemble</button>
+      <button class="opt" data-key="b"><span class="k">B</span> à la moyenne</button>
+      <button class="opt" data-key="c"><span class="k">C</span> à zéro</button>
+      <button class="opt" data-key="d"><span class="k">D</span> à toutes les valeurs de l'ensemble</button>
+    </div>
+    <div class="explain"><b>Réponse : D.</b> <code class="inline">&gt; ALL</code> = strictement supérieur à <i>toutes</i> les valeurs (donc au max). <code class="inline">&gt; ANY</code> = supérieur à au moins une (donc au min).</div>
+  </div>
+
+  <div class="qcm" data-quiz="1" data-correct="b">
+    <p class="q"><span class="n">19</span>Quelle syntaxe définit correctement une clé étrangère ?</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> CONSTRAINT fk PRIMARY KEY (NumFour)</button>
+      <button class="opt" data-key="b"><span class="k">B</span> CONSTRAINT fk FOREIGN KEY (NumFour) REFERENCES Fournisseur(NumFour)</button>
+      <button class="opt" data-key="c"><span class="k">C</span> CONSTRAINT fk CHECK (NumFour REFERENCES Fournisseur)</button>
+      <button class="opt" data-key="d"><span class="k">D</span> FOREIGN KEY NumFour = Fournisseur.NumFour</button>
+    </div>
+    <div class="explain"><b>Réponse : B.</b> Syntaxe : <code class="inline">FOREIGN KEY (colonne) REFERENCES table(colonne)</code>.</div>
+  </div>
+
+  <div class="qcm" data-quiz="1" data-correct="a">
+    <p class="q"><span class="n">20</span><code class="inline">ORDER BY Nom DESC</code> trie les résultats…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> par nom, ordre alphabétique décroissant</button>
+      <button class="opt" data-key="b"><span class="k">B</span> par nom, ordre croissant</button>
+      <button class="opt" data-key="c"><span class="k">C</span> de façon aléatoire</button>
+      <button class="opt" data-key="d"><span class="k">D</span> par la clé primaire</button>
+    </div>
+    <div class="explain"><b>Réponse : A.</b> DESC = décroissant (Z→A), ASC = croissant (par défaut).</div>
+  </div>
+
+  <h3>Partie B · Banque d'entraînement (40 questions)</h3>
+
+  <div class="qcm" data-correct="b">
+    <p class="q"><span class="n">21</span>Dans la hiérarchie d'une BD, une table contient des…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> bases de données</button>
+      <button class="opt" data-key="b"><span class="k">B</span> enregistrements (lignes)</button>
+      <button class="opt" data-key="c"><span class="k">C</span> séquences</button>
+      <button class="opt" data-key="d"><span class="k">D</span> index uniquement</button>
+    </div>
+    <div class="explain"><b>Réponse : B.</b> BD → tables → enregistrements (lignes/tuples) → champs (colonnes).</div>
+  </div>
+
+  <div class="qcm" data-correct="c">
+    <p class="q"><span class="n">22</span>Le dictionnaire des données est…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> une table SQL spéciale</button>
+      <button class="opt" data-key="b"><span class="k">B</span> la liste des requêtes</button>
+      <button class="opt" data-key="c"><span class="k">C</span> l'inventaire exhaustif des données du domaine</button>
+      <button class="opt" data-key="d"><span class="k">D</span> un type de jointure</button>
+    </div>
+    <div class="explain"><b>Réponse : C.</b> Il recense chaque donnée avec son type, sa taille, son mode (mémorisée/calculée) et ses contraintes.</div>
+  </div>
+
+  <div class="qcm" data-correct="b">
+    <p class="q"><span class="n">23</span>Une donnée « calculée » dans le dictionnaire…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> est stockée telle quelle</button>
+      <button class="opt" data-key="b"><span class="k">B</span> est obtenue par une règle de calcul à partir d'autres données</button>
+      <button class="opt" data-key="c"><span class="k">C</span> est toujours une clé primaire</button>
+      <button class="opt" data-key="d"><span class="k">D</span> ne peut pas être numérique</button>
+    </div>
+    <div class="explain"><b>Réponse : B.</b> Ex : un montant TTC calculé à partir du HT. On précise alors la règle de calcul.</div>
+  </div>
+
+  <div class="qcm" data-correct="c">
+    <p class="q"><span class="n">24</span>Une association définie sur une seule entité est dite…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> n-aire</button>
+      <button class="opt" data-key="b"><span class="k">B</span> ternaire</button>
+      <button class="opt" data-key="c"><span class="k">C</span> réflexive</button>
+      <button class="opt" data-key="d"><span class="k">D</span> naturelle</button>
+    </div>
+    <div class="explain"><b>Réponse : C.</b> Ex : CONJOINT(PERSONNE, PERSONNE). On ajoute des noms de rôles (époux/épouse).</div>
+  </div>
+
+  <div class="qcm" data-correct="a">
+    <p class="q"><span class="n">25</span>La cardinalité <code class="inline">0,n</code> signifie…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> de 0 à plusieurs (quelconque)</button>
+      <button class="opt" data-key="b"><span class="k">B</span> exactement n</button>
+      <button class="opt" data-key="c"><span class="k">C</span> un et un seul</button>
+      <button class="opt" data-key="d"><span class="k">D</span> au moins un</button>
+    </div>
+    <div class="explain"><b>Réponse : A.</b> Min 0 (facultatif), max n (plusieurs).</div>
+  </div>
+
+  <div class="qcm" data-correct="d">
+    <p class="q"><span class="n">26</span>« Une voiture a 1 et 1 seul propriétaire ; une personne possède 0 à n voitures. » La modélisation est :</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> PERSONNE [1,1] — VOITURE [0,n]</button>
+      <button class="opt" data-key="b"><span class="k">B</span> PERSONNE [1,n] — VOITURE [1,1]</button>
+      <button class="opt" data-key="c"><span class="k">C</span> PERSONNE [0,1] — VOITURE [0,n]</button>
+      <button class="opt" data-key="d"><span class="k">D</span> PERSONNE [0,n] — VOITURE [1,1]</button>
+    </div>
+    <div class="explain"><b>Réponse : D.</b> Côté personne : 0 à n voitures → [0,n]. Côté voiture : exactement 1 propriétaire → [1,1].</div>
+  </div>
+
+  <div class="qcm" data-correct="b">
+    <p class="q"><span class="n">27</span>Règle générale de vérification : une propriété donnée…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> peut apparaître plusieurs fois sous des noms différents</button>
+      <button class="opt" data-key="b"><span class="k">B</span> ne doit apparaître qu'une seule fois dans le modèle</button>
+      <button class="opt" data-key="c"><span class="k">C</span> doit être dans toutes les entités</button>
+      <button class="opt" data-key="d"><span class="k">D</span> est toujours calculée</button>
+    </div>
+    <div class="explain"><b>Réponse : B.</b> On élimine toute redondance de propriété (même au sein d'une entité ou entre entités).</div>
+  </div>
+
+  <div class="qcm" data-correct="c">
+    <p class="q"><span class="n">28</span>Dans VOITURE(N°immat, Type, N°cin, Nom, Adresse), la DF <code class="inline">N°cin → Nom, Adresse</code>…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> respecte la 3FN</button>
+      <button class="opt" data-key="b"><span class="k">B</span> est une dépendance partielle</button>
+      <button class="opt" data-key="c"><span class="k">C</span> est une dépendance transitive → créer l'entité PROPRIETAIRE</button>
+      <button class="opt" data-key="d"><span class="k">D</span> n'a aucun impact</button>
+    </div>
+    <div class="explain"><b>Réponse : C.</b> Nom/Adresse dépendent de N°cin (non-clé) et non directement de N°immat → transitive. On décompose en créant PROPRIETAIRE.</div>
+  </div>
+
+  <div class="qcm" data-correct="a">
+    <p class="q"><span class="n">29</span>On décompose une association n-aire lorsque…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> une de ses pattes a une cardinalité maximum de 1 (1,1 ou 0,1)</button>
+      <button class="opt" data-key="b"><span class="k">B</span> toutes ses pattes sont en 0,n</button>
+      <button class="opt" data-key="c"><span class="k">C</span> elle n'a pas de propriété</button>
+      <button class="opt" data-key="d"><span class="k">D</span> elle relie deux entités seulement</button>
+    </div>
+    <div class="explain"><b>Réponse : A.</b> Une patte à 1,1 indique une dépendance fonctionnelle qui permet de scinder l'association n-aire en associations binaires.</div>
+  </div>
+
+  <div class="qcm" data-correct="b">
+    <p class="q"><span class="n">30</span>Une association obtenue par transitivité de deux autres associations…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> doit être conservée</button>
+      <button class="opt" data-key="b"><span class="k">B</span> peut être supprimée (redondante)</button>
+      <button class="opt" data-key="c"><span class="k">C</span> devient une entité</button>
+      <button class="opt" data-key="d"><span class="k">D</span> devient une clé primaire</button>
+    </div>
+    <div class="explain"><b>Réponse : B.</b> Règle de suppression des associations transitives : elle est déductible, donc redondante.</div>
+  </div>
+
+  <div class="qcm" data-correct="a">
+    <p class="q"><span class="n">31</span>Au passage MCD→MLD, une entité devient…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> une table</button>
+      <button class="opt" data-key="b"><span class="k">B</span> une colonne</button>
+      <button class="opt" data-key="c"><span class="k">C</span> une contrainte</button>
+      <button class="opt" data-key="d"><span class="k">D</span> une vue</button>
+    </div>
+    <div class="explain"><b>Réponse : A.</b> R1 : entité → table ; R2 : identifiant → clé primaire ; R3 : attributs → colonnes.</div>
+  </div>
+
+  <div class="qcm" data-correct="c">
+    <p class="q"><span class="n">32</span>Dans le MLD, le symbole <code class="inline">#</code> devant un attribut indique…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> une clé primaire</button>
+      <button class="opt" data-key="b"><span class="k">B</span> un attribut calculé</button>
+      <button class="opt" data-key="c"><span class="k">C</span> une clé étrangère</button>
+      <button class="opt" data-key="d"><span class="k">D</span> un index</button>
+    </div>
+    <div class="explain"><b>Réponse : C.</b> Convention : PK <u>soulignée</u>, FK précédée de <code class="inline">#</code>.</div>
+  </div>
+
+  <div class="qcm" data-correct="d">
+    <p class="q"><span class="n">33</span>Dans <code class="inline">LIGNE_COMMANDE(#Ref_Commande, #Ref_Produit, Quantite)</code>, la clé primaire est…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> Quantite</button>
+      <button class="opt" data-key="b"><span class="k">B</span> Ref_Commande seul</button>
+      <button class="opt" data-key="c"><span class="k">C</span> Ref_Produit seul</button>
+      <button class="opt" data-key="d"><span class="k">D</span> le couple (Ref_Commande, Ref_Produit)</button>
+    </div>
+    <div class="explain"><b>Réponse : D.</b> Table de jonction d'une relation N:M : clé composée des deux clés étrangères.</div>
+  </div>
+
+  <div class="qcm" data-correct="b">
+    <p class="q"><span class="n">34</span>Quel type Oracle stocke un réel à 2 décimales ?</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> NUMBER(8)</button>
+      <button class="opt" data-key="b"><span class="k">B</span> NUMBER(8,2)</button>
+      <button class="opt" data-key="c"><span class="k">C</span> VARCHAR(8)</button>
+      <button class="opt" data-key="d"><span class="k">D</span> CHAR(2)</button>
+    </div>
+    <div class="explain"><b>Réponse : B.</b> NUMBER(n,m) : n chiffres au total, m après la virgule.</div>
+  </div>
+
+  <div class="qcm" data-correct="a">
+    <p class="q"><span class="n">35</span>Pour ajouter une colonne à une table existante :</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> ALTER TABLE … ADD (colonne TYPE)</button>
+      <button class="opt" data-key="b"><span class="k">B</span> UPDATE TABLE … ADD …</button>
+      <button class="opt" data-key="c"><span class="k">C</span> INSERT COLUMN …</button>
+      <button class="opt" data-key="d"><span class="k">D</span> CREATE COLUMN …</button>
+    </div>
+    <div class="explain"><b>Réponse : A.</b> <code class="inline">ALTER TABLE Client ADD (tel NUMBER(8));</code></div>
+  </div>
+
+  <div class="qcm" data-correct="c">
+    <p class="q"><span class="n">36</span>Pour changer le type d'une colonne :</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> ALTER TABLE … ADD …</button>
+      <button class="opt" data-key="b"><span class="k">B</span> ALTER TABLE … CHANGE …</button>
+      <button class="opt" data-key="c"><span class="k">C</span> ALTER TABLE … MODIFY (colonne TYPE)</button>
+      <button class="opt" data-key="d"><span class="k">D</span> UPDATE … SET TYPE …</button>
+    </div>
+    <div class="explain"><b>Réponse : C.</b> <code class="inline">ALTER TABLE Client MODIFY (tel NUMBER(10));</code></div>
+  </div>
+
+  <div class="qcm" data-correct="d">
+    <p class="q"><span class="n">37</span><code class="inline">DROP TABLE Client;</code> …</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> supprime seulement les données</button>
+      <button class="opt" data-key="b"><span class="k">B</span> supprime seulement une colonne</button>
+      <button class="opt" data-key="c"><span class="k">C</span> vide la table sans la supprimer</button>
+      <button class="opt" data-key="d"><span class="k">D</span> supprime les données ET le schéma de la table</button>
+    </div>
+    <div class="explain"><b>Réponse : D.</b> DROP TABLE détruit la structure et le contenu. (DELETE FROM supprime seulement les lignes.)</div>
+  </div>
+
+  <div class="qcm" data-correct="b">
+    <p class="q"><span class="n">38</span>Pour supprimer toutes les lignes de Produit sans supprimer la table :</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> DROP TABLE Produit;</button>
+      <button class="opt" data-key="b"><span class="k">B</span> DELETE FROM Produit;</button>
+      <button class="opt" data-key="c"><span class="k">C</span> ALTER TABLE Produit DROP;</button>
+      <button class="opt" data-key="d"><span class="k">D</span> REMOVE Produit;</button>
+    </div>
+    <div class="explain"><b>Réponse : B.</b> DELETE FROM (sans WHERE) supprime tous les tuples mais conserve la table.</div>
+  </div>
+
+  <div class="qcm" data-correct="a">
+    <p class="q"><span class="n">39</span>Quel ordre respecter pour <strong>créer</strong> les tables ?</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> tables « pères » avant tables « fils »</button>
+      <button class="opt" data-key="b"><span class="k">B</span> tables « fils » avant tables « pères »</button>
+      <button class="opt" data-key="c"><span class="k">C</span> l'ordre n'a aucune importance</button>
+      <button class="opt" data-key="d"><span class="k">D</span> par ordre alphabétique</button>
+    </div>
+    <div class="explain"><b>Réponse : A.</b> La table référencée par une FK doit exister avant la table fille. (À la suppression : l'inverse.)</div>
+  </div>
+
+  <div class="qcm" data-correct="c">
+    <p class="q"><span class="n">40</span><code class="inline">SELECT Nom, Prenom FROM Client;</code> est une opération de…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> restriction</button>
+      <button class="opt" data-key="b"><span class="k">B</span> jointure</button>
+      <button class="opt" data-key="c"><span class="k">C</span> projection</button>
+      <button class="opt" data-key="d"><span class="k">D</span> agrégation</button>
+    </div>
+    <div class="explain"><b>Réponse : C.</b> Choisir des <i>colonnes</i> = projection. Choisir des <i>lignes</i> (WHERE) = restriction.</div>
+  </div>
+
+  <div class="qcm" data-correct="b">
+    <p class="q"><span class="n">41</span>Pour des commandes en quantité <strong>indéterminée</strong> :</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> WHERE Quantite = NULL</button>
+      <button class="opt" data-key="b"><span class="k">B</span> WHERE Quantite IS NULL</button>
+      <button class="opt" data-key="c"><span class="k">C</span> WHERE Quantite = 0</button>
+      <button class="opt" data-key="d"><span class="k">D</span> WHERE Quantite LIKE NULL</button>
+    </div>
+    <div class="explain"><b>Réponse : B.</b> On teste la valeur NULL avec <code class="inline">IS NULL</code> / <code class="inline">IS NOT NULL</code>, jamais avec <code class="inline">=</code>.</div>
+  </div>
+
+  <div class="qcm" data-correct="d">
+    <p class="q"><span class="n">42</span>Quelle fonction donne la moyenne d'une colonne ?</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> SUM()</button>
+      <button class="opt" data-key="b"><span class="k">B</span> COUNT()</button>
+      <button class="opt" data-key="c"><span class="k">C</span> MAX()</button>
+      <button class="opt" data-key="d"><span class="k">D</span> AVG()</button>
+    </div>
+    <div class="explain"><b>Réponse : D.</b> AVG = moyenne. SUM = somme, COUNT = nombre, MIN/MAX = extrêmes.</div>
+  </div>
+
+  <div class="qcm" data-correct="a">
+    <p class="q"><span class="n">43</span>« Quantité totale commandée par chaque client » nécessite…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> SUM(Quantite) … GROUP BY NumCli</button>
+      <button class="opt" data-key="b"><span class="k">B</span> COUNT(*) sans GROUP BY</button>
+      <button class="opt" data-key="c"><span class="k">C</span> AVG(Quantite) … ORDER BY NumCli</button>
+      <button class="opt" data-key="d"><span class="k">D</span> DISTINCT Quantite</button>
+    </div>
+    <div class="explain"><b>Réponse : A.</b> « Par chaque client » → regroupement par NumCli + somme des quantités.</div>
+  </div>
+
+  <div class="qcm" data-correct="c">
+    <p class="q"><span class="n">44</span>Une jointure <strong>naturelle</strong> (NATURAL JOIN) se base sur…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> la clé primaire de la première table</button>
+      <button class="opt" data-key="b"><span class="k">B</span> une condition écrite dans WHERE</button>
+      <button class="opt" data-key="c"><span class="k">C</span> toutes les colonnes de même nom dans les deux tables</button>
+      <button class="opt" data-key="d"><span class="k">D</span> le produit cartésien</button>
+    </div>
+    <div class="explain"><b>Réponse : C.</b> Elle joint automatiquement sur les colonnes homonymes. Si leurs types diffèrent, une erreur est renvoyée.</div>
+  </div>
+
+  <div class="qcm" data-correct="b">
+    <p class="q"><span class="n">45</span>Pour afficher les employés <strong>et</strong> ceux non affectés à un département :</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> INNER JOIN</button>
+      <button class="opt" data-key="b"><span class="k">B</span> LEFT OUTER JOIN (employés à gauche)</button>
+      <button class="opt" data-key="c"><span class="k">C</span> produit cartésien</button>
+      <button class="opt" data-key="d"><span class="k">D</span> NATURAL JOIN</button>
+    </div>
+    <div class="explain"><b>Réponse : B.</b> La jointure externe gauche conserve toutes les lignes de la table de gauche, même sans correspondance (département à NULL).</div>
+  </div>
+
+  <div class="qcm" data-correct="d">
+    <p class="q"><span class="n">46</span>Une <strong>auto-jointure</strong> sert typiquement à…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> joindre deux bases différentes</button>
+      <button class="opt" data-key="b"><span class="k">B</span> créer une vue</button>
+      <button class="opt" data-key="c"><span class="k">C</span> trier les résultats</button>
+      <button class="opt" data-key="d"><span class="k">D</span> relier une table à elle-même (ex : employé / manager)</button>
+    </div>
+    <div class="explain"><b>Réponse : D.</b> On joint la table avec elle-même via des alias (E1, E2), par exemple pour retrouver le manager d'un employé.</div>
+  </div>
+
+  <div class="qcm" data-correct="a">
+    <p class="q"><span class="n">47</span>« Clients qui n'ont passé aucune commande » s'exprime avec…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> NOT EXISTS (sous-requête sur Commande)</button>
+      <button class="opt" data-key="b"><span class="k">B</span> EXISTS</button>
+      <button class="opt" data-key="c"><span class="k">C</span> GROUP BY</button>
+      <button class="opt" data-key="d"><span class="k">D</span> &gt; ALL</button>
+    </div>
+    <div class="explain"><b>Réponse : A.</b> « Aucune » → <code class="inline">NOT EXISTS</code> (ou <code class="inline">NOT IN</code> / <code class="inline">MINUS</code>).</div>
+  </div>
+
+  <div class="qcm" data-correct="b">
+    <p class="q"><span class="n">48</span>« Produits dont le prix &lt; 100 ET commandés par le client 2 » s'obtient avec…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> UNION</button>
+      <button class="opt" data-key="b"><span class="k">B</span> INTERSECT</button>
+      <button class="opt" data-key="c"><span class="k">C</span> MINUS</button>
+      <button class="opt" data-key="d"><span class="k">D</span> NOT IN</button>
+    </div>
+    <div class="explain"><b>Réponse : B.</b> « ET » entre deux ensembles → INTERSECT (∩). « OU » → UNION ; « et pas » → MINUS.</div>
+  </div>
+
+  <div class="qcm" data-correct="c">
+    <p class="q"><span class="n">49</span>« Projets qui n'utilisent PAS la pièce n°2 » s'écrit souvent avec…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> UNION</button>
+      <button class="opt" data-key="b"><span class="k">B</span> INTERSECT</button>
+      <button class="opt" data-key="c"><span class="k">C</span> MINUS</button>
+      <button class="opt" data-key="d"><span class="k">D</span> HAVING</button>
+    </div>
+    <div class="explain"><b>Réponse : C.</b> Tous les projets MINUS ceux qui utilisent la pièce 2.</div>
+  </div>
+
+  <div class="qcm" data-correct="a">
+    <p class="q"><span class="n">50</span>Sous SQL Server, l'équivalent de <code class="inline">MINUS</code> est…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> EXCEPT</button>
+      <button class="opt" data-key="b"><span class="k">B</span> DIFFERENCE</button>
+      <button class="opt" data-key="c"><span class="k">C</span> SUBTRACT</button>
+      <button class="opt" data-key="d"><span class="k">D</span> NOT UNION</button>
+    </div>
+    <div class="explain"><b>Réponse : A.</b> Oracle utilise MINUS, SQL Server utilise EXCEPT.</div>
+  </div>
+
+  <div class="qcm" data-correct="b">
+    <p class="q"><span class="n">51</span>Une vue <strong>complexe</strong> (plusieurs tables, fonctions)…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> autorise toutes les opérations LMD</button>
+      <button class="opt" data-key="b"><span class="k">B</span> n'autorise pas les INSERT/UPDATE/DELETE</button>
+      <button class="opt" data-key="c"><span class="k">C</span> stocke physiquement les données</button>
+      <button class="opt" data-key="d"><span class="k">D</span> ne peut pas être interrogée</button>
+    </div>
+    <div class="explain"><b>Réponse : B.</b> Seules les vues simples (une table, sans fonction/groupement) permettent les LMD.</div>
+  </div>
+
+  <div class="qcm" data-correct="d">
+    <p class="q"><span class="n">52</span>Parmi ces restrictions, laquelle empêche la mise à jour via une vue ?</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> présence de DISTINCT</button>
+      <button class="opt" data-key="b"><span class="k">B</span> plusieurs tables dans le FROM</button>
+      <button class="opt" data-key="c"><span class="k">C</span> présence de GROUP BY / HAVING</button>
+      <button class="opt" data-key="d"><span class="k">D</span> toutes ces réponses</button>
+    </div>
+    <div class="explain"><b>Réponse : D.</b> DISTINCT, jointures multiples, attributs dérivés, GROUP BY/HAVING empêchent tous la MAJ via une vue.</div>
+  </div>
+
+  <div class="qcm" data-correct="a">
+    <p class="q"><span class="n">53</span>Un des principaux intérêts d'une vue est…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> renforcer la sécurité en masquant lignes/colonnes sensibles</button>
+      <button class="opt" data-key="b"><span class="k">B</span> accélérer le disque dur</button>
+      <button class="opt" data-key="c"><span class="k">C</span> remplacer les clés primaires</button>
+      <button class="opt" data-key="d"><span class="k">D</span> supprimer les doublons physiquement</button>
+    </div>
+    <div class="explain"><b>Réponse : A.</b> Les vues simplifient les requêtes complexes, présentent les données autrement et sécurisent l'accès.</div>
+  </div>
+
+  <div class="qcm" data-correct="c">
+    <p class="q"><span class="n">54</span><code class="inline">CREATE SEQUENCE s INCREMENT BY 10 START WITH 10;</code> : les 3 premières valeurs sont…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> 1, 2, 3</button>
+      <button class="opt" data-key="b"><span class="k">B</span> 0, 10, 20</button>
+      <button class="opt" data-key="c"><span class="k">C</span> 10, 20, 30</button>
+      <button class="opt" data-key="d"><span class="k">D</span> 10, 11, 12</button>
+    </div>
+    <div class="explain"><b>Réponse : C.</b> Démarre à 10, pas de 10 → 10, 20, 30…</div>
+  </div>
+
+  <div class="qcm" data-correct="b">
+    <p class="q"><span class="n">55</span>Après un <code class="inline">INSERT</code> suivi de <code class="inline">ROLLBACK</code> (sans COMMIT), la ligne…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> reste enregistrée</button>
+      <button class="opt" data-key="b"><span class="k">B</span> est annulée</button>
+      <button class="opt" data-key="c"><span class="k">C</span> devient une clé primaire</button>
+      <button class="opt" data-key="d"><span class="k">D</span> est dupliquée</button>
+    </div>
+    <div class="explain"><b>Réponse : B.</b> ROLLBACK annule les modifications non validées depuis le dernier COMMIT.</div>
+  </div>
+
+  <div class="qcm" data-correct="d">
+    <p class="q"><span class="n">56</span>Que renvoie <code class="inline">WHERE NomJ LIKE '_o%'</code> ?</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> les noms commençant par « o »</button>
+      <button class="opt" data-key="b"><span class="k">B</span> les noms contenant « o »</button>
+      <button class="opt" data-key="c"><span class="k">C</span> les noms finissant par « o »</button>
+      <button class="opt" data-key="d"><span class="k">D</span> les noms dont la 2ᵉ lettre est « o »</button>
+    </div>
+    <div class="explain"><b>Réponse : D.</b> <code class="inline">_</code> = 1 caractère quelconque, puis « o », puis <code class="inline">%</code> = la suite. Donc 2ᵉ lettre = o.</div>
+  </div>
+
+  <div class="qcm" data-correct="a">
+    <p class="q"><span class="n">57</span>Pour appliquer une augmentation de 10 % aux prix : </p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> UPDATE Produit SET PU = PU * 1.1;</button>
+      <button class="opt" data-key="b"><span class="k">B</span> SELECT PU * 1.1 FROM Produit;</button>
+      <button class="opt" data-key="c"><span class="k">C</span> ALTER TABLE Produit SET PU = PU + 10%;</button>
+      <button class="opt" data-key="d"><span class="k">D</span> INSERT PU * 1.1;</button>
+    </div>
+    <div class="explain"><b>Réponse : A.</b> Modifier des valeurs existantes = UPDATE … SET. Le SELECT ne ferait qu'<i>afficher</i> le calcul.</div>
+  </div>
+
+  <div class="qcm" data-correct="c">
+    <p class="q"><span class="n">58</span>Une contrainte <code class="inline">CHECK (PrixUni &gt; 0)</code> est une contrainte de…</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> clé primaire</button>
+      <button class="opt" data-key="b"><span class="k">B</span> clé étrangère</button>
+      <button class="opt" data-key="c"><span class="k">C</span> domaine (intégrité de valeur)</button>
+      <button class="opt" data-key="d"><span class="k">D</span> unicité</button>
+    </div>
+    <div class="explain"><b>Réponse : C.</b> CHECK définit une contrainte de domaine : restreint les valeurs admissibles d'une colonne.</div>
+  </div>
+
+  <div class="qcm" data-correct="b">
+    <p class="q"><span class="n">59</span>Pour qu'une colonne <code class="inline">sexe</code> n'accepte que « homme » ou « femme » :</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> CONSTRAINT … PRIMARY KEY (sexe)</button>
+      <button class="opt" data-key="b"><span class="k">B</span> CONSTRAINT … CHECK (sexe IN ('homme','femme'))</button>
+      <button class="opt" data-key="c"><span class="k">C</span> CONSTRAINT … FOREIGN KEY (sexe)</button>
+      <button class="opt" data-key="d"><span class="k">D</span> CONSTRAINT … UNIQUE (sexe)</button>
+    </div>
+    <div class="explain"><b>Réponse : B.</b> Une liste de valeurs autorisées s'exprime avec <code class="inline">CHECK (… IN (…))</code>.</div>
+  </div>
+
+  <div class="qcm" data-correct="d">
+    <p class="q"><span class="n">60</span>« Le bon modèle conceptuel est celui qui… »</p>
+    <div class="opts">
+      <button class="opt" data-key="a"><span class="k">A</span> contient le plus d'entités</button>
+      <button class="opt" data-key="b"><span class="k">B</span> utilise le plus d'associations n-aires</button>
+      <button class="opt" data-key="c"><span class="k">C</span> n'a aucune clé étrangère</button>
+      <button class="opt" data-key="d"><span class="k">D</span> est accepté par les personnes concernées par le projet</button>
+    </div>
+    <div class="explain"><b>Réponse : D.</b> Un modèle exprime un point de vue ; il n'existe pas de solution unique. Le bon modèle est celui validé par les utilisateurs.</div>
+  </div>
+
+</section>
+
+<section id="exercices">
+  <div class="h-eyebrow">Exercices</div>
+  <h2 class="sec">Exercices corrigés</h2>
+  <p class="sec-desc">Exercices inspirés de vos TD, TP et Prosits, classés du conceptuel au SQL. Cherchez d'abord par vous-même, puis dépliez le corrigé.</p>
+
+  <h3>Modélisation (MCD → MLD)</h3>
+
+  <details>
+    <summary>Exercice 1 — Vaccination (patients / vaccins / fabricants) <span class="sol-badge">corrigé</span></summary>
+    <div class="det-body">
+      <p class="ex-meta">Inspiré du TD3 · Exercice 1</p>
+      <p><strong>Énoncé.</strong> Un <em>patient</em> est caractérisé par son numéro (Num_P), son nom et son âge. Un <em>vaccin</em> est identifié par un numéro (Num_V), avec son nom et son fabricant (un type de vaccin a un seul fabricant). Un <em>fabricant</em> (Num_F) a un nom et une adresse. On veut enregistrer la <em>date</em> de chaque vaccination d'un patient pour un vaccin donné.</p>
+      <p><strong>Travail demandé :</strong> 1) MCD · 2) modèle relationnel · 3) script SQL.</p>
+      <hr class="divider">
+      <h4>1) MCD (entités &amp; associations)</h4>
+      <ul>
+        <li><strong>PATIENT</strong>(<u>Num_P</u>, Nom, Age)</li>
+        <li><strong>VACCIN</strong>(<u>Num_V</u>, Nom_V, Type) — associé à FABRICANT</li>
+        <li><strong>FABRICANT</strong>(<u>Num_F</u>, Nom_F, Adresse)</li>
+        <li>Association <strong>FABRIQUER</strong> : FABRICANT [1,n] — VACCIN [1,1] (un vaccin a 1 seul fabricant)</li>
+        <li>Association <strong>VACCINATION</strong> : PATIENT [0,n] — VACCIN [0,n], porteuse de la propriété <em>Date_vaccination</em></li>
+      </ul>
+      <h4>2) Modèle relationnel (MLD)</h4>
+      <pre><code>PATIENT(<u>Num_P</u>, Nom, Age)
+FABRICANT(<u>Num_F</u>, Nom_F, Adresse)
+VACCIN(<u>Num_V</u>, Nom_V, Type, #Num_F)
+VACCINATION(<u>#Num_P, #Num_V</u>, Date_vaccination)</code></pre>
+      <p>La relation N:M « Vaccination » devient une table de jonction à clé composée. La relation 1:N « Fabriquer » place la FK <code class="inline">#Num_F</code> dans VACCIN.</p>
+      <h4>3) Script SQL</h4>
+      <pre><code><span class="kw">CREATE TABLE</span> Patient(
+  Num_P <span class="kw">NUMBER</span> <span class="kw">PRIMARY KEY</span>,
+  Nom <span class="kw">VARCHAR</span>(50) <span class="kw">NOT NULL</span>,
+  Age <span class="kw">NUMBER</span>);
+
+<span class="kw">CREATE TABLE</span> Fabricant(
+  Num_F <span class="kw">NUMBER</span> <span class="kw">PRIMARY KEY</span>,
+  Nom_F <span class="kw">VARCHAR</span>(50) <span class="kw">NOT NULL</span>,
+  Adresse <span class="kw">VARCHAR</span>(100));
+
+<span class="kw">CREATE TABLE</span> Vaccin(
+  Num_V <span class="kw">NUMBER</span> <span class="kw">PRIMARY KEY</span>,
+  Nom_V <span class="kw">VARCHAR</span>(20),
+  Type  <span class="kw">VARCHAR</span>(20),
+  Num_F <span class="kw">NUMBER</span> <span class="kw">NOT NULL</span>,
+  <span class="kw">CONSTRAINT</span> ck_type <span class="kw">CHECK</span> (Type <span class="kw">IN</span> (<span class="str">'saisonnier'</span>,<span class="str">'cyclique'</span>)),
+  <span class="kw">CONSTRAINT</span> fk_v_f <span class="kw">FOREIGN KEY</span> (Num_F) <span class="kw">REFERENCES</span> Fabricant(Num_F));
+
+<span class="kw">CREATE TABLE</span> Vaccination(
+  Num_P <span class="kw">NUMBER</span>,
+  Num_V <span class="kw">NUMBER</span>,
+  Date_vaccination <span class="kw">DATE</span> <span class="kw">NOT NULL</span>,
+  <span class="kw">CONSTRAINT</span> pk_vac <span class="kw">PRIMARY KEY</span> (Num_P, Num_V),
+  <span class="kw">CONSTRAINT</span> fk_vac_p <span class="kw">FOREIGN KEY</span> (Num_P) <span class="kw">REFERENCES</span> Patient(Num_P),
+  <span class="kw">CONSTRAINT</span> fk_vac_v <span class="kw">FOREIGN KEY</span> (Num_V) <span class="kw">REFERENCES</span> Vaccin(Num_V));</code></pre>
+    </div>
+  </details>
+
+  <details>
+    <summary>Exercice 2 — Employés / Services / Projets <span class="sol-badge">corrigé</span></summary>
+    <div class="det-body">
+      <p class="ex-meta">Inspiré du TD3 · Exercice 2</p>
+      <p><strong>Énoncé.</strong> Un <em>employé</em> (Num_E, nom, fonction, salaire) travaille dans un seul <em>service</em>. Un service (Num_S, libellé, étage, nom du chef) possède plusieurs employés. Un <em>projet</em> (Num_P, titre, date_début, date_fin) est spécifique à un service ; un service peut avoir plusieurs projets. On veut connaître le <em>rôle</em> de chaque employé dans un projet.</p>
+      <hr class="divider">
+      <h4>Modèle relationnel (MLD)</h4>
+      <pre><code>EMPLOYE(<u>Num_E</u>, Nom, Fonction, Salaire, #Num_S)
+SERVICE(<u>Num_S</u>, Libelle, Etage, #Num_Chef)
+PROJET(<u>Num_P</u>, Titre, Date_debut, Date_fin, #Num_S)
+ROLE(<u>#Num_E, #Num_P</u>, Libelle_role)</code></pre>
+      <ul>
+        <li>« Un employé dans un seul service » → FK <code class="inline">#Num_S</code> dans EMPLOYE (1:N).</li>
+        <li>« Chef de service » = un employé → FK <code class="inline">#Num_Chef</code> dans SERVICE (réflexion vers EMPLOYE).</li>
+        <li>« Un projet pour un service » → FK <code class="inline">#Num_S</code> dans PROJET.</li>
+        <li>« Rôle d'un employé dans un projet » = relation N:M → table <strong>ROLE</strong> à clé composée.</li>
+      </ul>
+      <div class="note">Piège classique : le <em>chef</em> est lui-même un employé → la FK Num_Chef référence EMPLOYE (auto-référence indirecte).</div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Exercice 3 — Centre de formation (candidats / examens / diplômes) <span class="sol-badge">corrigé</span></summary>
+    <div class="det-body">
+      <p class="ex-meta">Inspiré du TD1 · Exercice 1</p>
+      <p><strong>Énoncé.</strong> Chaque candidat (rattaché à un établissement) suit des modules assurés par des enseignants et passe des examens (une épreuve peut contenir plusieurs matières). Si les résultats sont favorables, le candidat obtient un certificat par épreuve ; en fin de formation, un diplôme avec mention.</p>
+      <hr class="divider">
+      <h4>Modèle relationnel (MLD)</h4>
+      <pre><code>ETABLISSEMENT(<u>Ref_Etab</u>, ...)
+CANDIDAT(<u>Ref_Candidat</u>, Nom, Prenom, Tel, Email, #Ref_Etab)
+DIPLOME(<u>Ref_Diplome</u>, Date_diplome, Mention, #Ref_Candidat)
+MODULE(<u>Ref_Module</u>, ...)
+ENSEIGNANT(<u>Ref_Ens</u>, ...)
+EPREUVE(<u>Ref_Epreuve</u>, ...)
+ENSEIGNANT_MODULE(<u>#Ref_Module, #Ref_Ens</u>)
+EXAMEN(<u>#Ref_Candidat, #Ref_Module, #Ref_Epreuve</u>, Date_examen, Duree, Note)
+CERTIFICAT(<u>#Ref_Candidat, #Ref_Epreuve</u>, Moyenne, Resultat)</code></pre>
+      <p>Les associations N:M (enseignant↔module, candidat↔épreuve, examen) génèrent des tables de jonction à clés composées. Le diplôme (1:1 avec candidat) reçoit la FK <code class="inline">#Ref_Candidat</code>.</p>
+    </div>
+  </details>
+
+  <h3>SQL — Définition (LDD)</h3>
+
+  <details>
+    <summary>Exercice 4 — Employé / Produit / Ventes : création &amp; maintenance <span class="sol-badge">corrigé</span></summary>
+    <div class="det-body">
+      <p class="ex-meta">Inspiré du TD1 · Exercice 2</p>
+      <p><strong>Schéma :</strong> Employé(<u>Ref_Emp</u>, Nom, Prenom, Commission) · Produit(<u>Ref_Prod</u>, Des_Prod, PU_Prod) · Ventes(<u>#Ref_Emp, #Ref_Prod</u>, Quantite_Vendue).</p>
+      <p><strong>Demandé :</strong> créer les tables ; renommer PU_Prod → Prix_unitaire ; renommer Employé → Salarié ; contrainte Des_Prod ∈ {écran, souris, clavier} ; ajouter Quantité_stock à Produit et ville à Salarié ; augmenter de 10 % les prix des produits dont le stock ≤ 50.</p>
+      <hr class="divider">
+      <pre><code><span class="com">-- Création (père avant fils)</span>
+<span class="kw">CREATE TABLE</span> Employe(
+  Ref_emp <span class="kw">NUMBER</span> <span class="kw">PRIMARY KEY</span>,
+  Nom_emp <span class="kw">VARCHAR</span>(30), Prenom_emp <span class="kw">VARCHAR</span>(30),
+  Commission_emp <span class="kw">NUMBER</span>);
+
+<span class="kw">CREATE TABLE</span> Produit(
+  Ref_prod <span class="kw">NUMBER</span> <span class="kw">PRIMARY KEY</span>,
+  Des_prod <span class="kw">VARCHAR</span>(30), PU_prod <span class="kw">NUMBER</span>);
+
+<span class="kw">CREATE TABLE</span> Ventes(
+  Ref_emp <span class="kw">NUMBER</span>, Ref_prod <span class="kw">NUMBER</span>, Quantite_vendue <span class="kw">NUMBER</span>,
+  <span class="kw">CONSTRAINT</span> pk_v <span class="kw">PRIMARY KEY</span>(Ref_emp, Ref_prod),
+  <span class="kw">CONSTRAINT</span> fk1 <span class="kw">FOREIGN KEY</span>(Ref_emp) <span class="kw">REFERENCES</span> Employe(Ref_emp),
+  <span class="kw">CONSTRAINT</span> fk2 <span class="kw">FOREIGN KEY</span>(Ref_prod) <span class="kw">REFERENCES</span> Produit(Ref_prod));
+
+<span class="com">-- Maintenance</span>
+<span class="kw">ALTER TABLE</span> Produit <span class="kw">RENAME COLUMN</span> PU_prod <span class="kw">TO</span> Prix_unitaire;
+<span class="kw">RENAME</span> Employe <span class="kw">TO</span> Salarie;
+<span class="kw">ALTER TABLE</span> Produit <span class="kw">ADD CONSTRAINT</span> ch1
+  <span class="kw">CHECK</span> (Des_prod <span class="kw">IN</span> (<span class="str">'ecran'</span>,<span class="str">'souris'</span>,<span class="str">'clavier'</span>));
+<span class="kw">ALTER TABLE</span> Produit <span class="kw">ADD</span> Quantite_stock <span class="kw">NUMBER</span>;
+<span class="kw">ALTER TABLE</span> Salarie <span class="kw">ADD</span> Ville <span class="kw">VARCHAR</span>(20);
+
+<span class="com">-- Augmentation 10% si stock <= 50</span>
+<span class="kw">UPDATE</span> Produit <span class="kw">SET</span> Prix_unitaire = Prix_unitaire * 1.1
+<span class="kw">WHERE</span> Quantite_stock &lt;= 50;</code></pre>
+    </div>
+  </details>
+
+  <details>
+    <summary>Exercice 5 — Prosit véhicules d'occasion (SOFTLAB) : contraintes avancées <span class="sol-badge">corrigé</span></summary>
+    <div class="det-body">
+      <p class="ex-meta">Inspiré des Prosits 1 &amp; 2</p>
+      <p><strong>Demandé :</strong> la puissance ∈ {4CH,5CH,6CH} ; le prix demandé ∈ [1000, 100000] ; nom ≠ prénom ; date de début obligatoire ; ajouter un n° de châssis. Puis : référence de contrat auto-incrémentée (début 104) ; index sur le prix demandé.</p>
+      <hr class="divider">
+      <pre><code><span class="kw">ALTER TABLE</span> Models <span class="kw">ADD CONSTRAINT</span> ck_puiss
+  <span class="kw">CHECK</span> (Puissance <span class="kw">IN</span> (<span class="str">'4CH'</span>,<span class="str">'5CH'</span>,<span class="str">'6CH'</span>));
+<span class="kw">ALTER TABLE</span> Vehicules <span class="kw">ADD CONSTRAINT</span> ck_prix
+  <span class="kw">CHECK</span> (Prix_demande <span class="kw">BETWEEN</span> 1000 <span class="kw">AND</span> 100000);
+<span class="kw">ALTER TABLE</span> Personnes <span class="kw">ADD CONSTRAINT</span> ck_nom
+  <span class="kw">CHECK</span> (Nom &lt;&gt; Prenom);
+<span class="kw">ALTER TABLE</span> Acquisitions <span class="kw">MODIFY</span> (Date_debut <span class="kw">DATE</span> <span class="kw">NOT NULL</span>);
+<span class="kw">ALTER TABLE</span> Vehicules <span class="kw">ADD</span> Num_chassis <span class="kw">VARCHAR</span>(30);
+
+<span class="com">-- Référence de contrat automatique (séquence)</span>
+<span class="kw">CREATE SEQUENCE</span> seq_contrat <span class="kw">START WITH</span> 104 <span class="kw">INCREMENT BY</span> 1;
+<span class="kw">INSERT INTO</span> Contrat_vente <span class="kw">VALUES</span>
+  (seq_contrat.<span class="kw">NEXTVAL</span>, ...);
+
+<span class="com">-- Accélérer la recherche par prix demandé</span>
+<span class="kw">CREATE INDEX</span> idx_prix <span class="kw">ON</span> Vehicules(Prix_demande);</code></pre>
+      <div class="note">« Accélérer la recherche » → un <strong>index</strong>. « Référence incrémentée automatiquement » → une <strong>séquence</strong>. « Lecture seule » → une <strong>vue WITH READ ONLY</strong>.</div>
+    </div>
+  </details>
+
+  <h3>SQL — Interrogation (SELECT)</h3>
+
+  <details>
+    <summary>Exercice 6 — Gestion de projet : Pièce / Fournisseur / Projet / FPJ <span class="sol-badge">corrigé</span></summary>
+    <div class="det-body">
+      <p class="ex-meta">Inspiré du TP « requêtes de sélection »</p>
+      <p><strong>Schéma :</strong> Piece(<u>NP</u>, nomP, couleur, ville) · Fournisseur(<u>NF</u>, nomF, prenomF, ville) · Projet(<u>NJ</u>, nomJ, ville) · FPJ(<u>#NF, #NP, #NJ</u>, Quantite).</p>
+      <hr class="divider">
+      <p><strong>a) Les fournisseurs de Tunis.</strong></p>
+      <pre><code><span class="kw">SELECT</span> * <span class="kw">FROM</span> Fournisseur <span class="kw">WHERE</span> <span class="kw">UPPER</span>(ville) = <span class="str">'TUNIS'</span>;</code></pre>
+      <p><strong>b) Nombre de fournisseurs par ville.</strong></p>
+      <pre><code><span class="kw">SELECT</span> ville, <span class="kw">COUNT</span>(*) <span class="kw">FROM</span> Fournisseur <span class="kw">GROUP BY</span> ville;</code></pre>
+      <p><strong>c) Pour chaque pièce, la quantité moyenne commandée.</strong></p>
+      <pre><code><span class="kw">SELECT</span> NP, <span class="kw">AVG</span>(Quantite) <span class="kw">FROM</span> FPJ <span class="kw">GROUP BY</span> NP;</code></pre>
+      <p><strong>d) Numéros des pièces approvisionnées par un fournisseur de Tunis</strong> (3 méthodes).</p>
+      <pre><code><span class="com">-- jointure</span>
+<span class="kw">SELECT DISTINCT</span> NP <span class="kw">FROM</span> FPJ, Fournisseur
+<span class="kw">WHERE</span> FPJ.NF = Fournisseur.NF <span class="kw">AND</span> <span class="kw">UPPER</span>(ville) = <span class="str">'TUNIS'</span>;
+<span class="com">-- sous-requête IN</span>
+<span class="kw">SELECT DISTINCT</span> NP <span class="kw">FROM</span> FPJ
+<span class="kw">WHERE</span> NF <span class="kw">IN</span> (<span class="kw">SELECT</span> NF <span class="kw">FROM</span> Fournisseur <span class="kw">WHERE</span> ville = <span class="str">'Tunis'</span>);
+<span class="com">-- EXISTS</span>
+<span class="kw">SELECT DISTINCT</span> NP <span class="kw">FROM</span> FPJ
+<span class="kw">WHERE EXISTS</span> (<span class="kw">SELECT</span> NF <span class="kw">FROM</span> Fournisseur
+              <span class="kw">WHERE</span> Fournisseur.NF = FPJ.NF <span class="kw">AND</span> ville = <span class="str">'Tunis'</span>);</code></pre>
+      <p><strong>e) Fournisseurs qui n'ont pas livré de pièce rouge.</strong></p>
+      <pre><code><span class="kw">SELECT DISTINCT</span> NF <span class="kw">FROM</span> FPJ
+<span class="kw">MINUS</span>
+<span class="kw">SELECT DISTINCT</span> NF <span class="kw">FROM</span> FPJ
+<span class="kw">WHERE</span> NP <span class="kw">IN</span> (<span class="kw">SELECT</span> NP <span class="kw">FROM</span> Piece <span class="kw">WHERE</span> couleur = <span class="str">'rouge'</span>);</code></pre>
+      <p><strong>f) Projets utilisant une pièce rouge ET livrés par un fournisseur de Tunis.</strong></p>
+      <pre><code>(<span class="kw">SELECT</span> NJ <span class="kw">FROM</span> FPJ <span class="kw">WHERE</span> NP <span class="kw">IN</span> (<span class="kw">SELECT</span> NP <span class="kw">FROM</span> Piece <span class="kw">WHERE</span> couleur=<span class="str">'rouge'</span>))
+<span class="kw">INTERSECT</span>
+(<span class="kw">SELECT</span> NJ <span class="kw">FROM</span> FPJ <span class="kw">WHERE</span> NF <span class="kw">IN</span> (<span class="kw">SELECT</span> NF <span class="kw">FROM</span> Fournisseur <span class="kw">WHERE</span> ville=<span class="str">'Tunis'</span>));</code></pre>
+      <p><strong>g) Projets approvisionnés <em>entièrement</em> par le fournisseur n°1.</strong></p>
+      <pre><code><span class="kw">SELECT</span> NJ <span class="kw">FROM</span> FPJ <span class="kw">WHERE</span> NF = 1
+<span class="kw">MINUS</span>
+<span class="kw">SELECT</span> NJ <span class="kw">FROM</span> FPJ <span class="kw">WHERE</span> NF &lt;&gt; 1;</code></pre>
+      <p><strong>h) Pièces dont la 2ᵉ lettre du nom de projet est « o ».</strong></p>
+      <pre><code><span class="kw">SELECT</span> NJ, ville <span class="kw">FROM</span> Projet <span class="kw">WHERE</span> nomJ <span class="kw">LIKE</span> <span class="str">'_o%'</span>;</code></pre>
+      <div class="note blue"><strong>Traduction des mots-clés :</strong> « au moins une » → IN/EXISTS · « aucune / n'a pas » → MINUS/NOT EXISTS · « ET » → INTERSECT · « OU » → UNION · « uniquement / entièrement » → MINUS · « supérieur à toutes » → &gt; ALL.</div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Exercice 7 — Jointures internes &amp; externes (Employees / Departments) <span class="sol-badge">corrigé</span></summary>
+    <div class="det-body">
+      <p class="ex-meta">Inspiré de l'application « jointure interne / externe »</p>
+      <p><strong>1) Noms des employés + nom de leur département.</strong></p>
+      <pre><code><span class="kw">SELECT</span> first_name, last_name, department_name
+<span class="kw">FROM</span> Employees
+<span class="kw">INNER JOIN</span> Departments
+  <span class="kw">ON</span> Employees.department_id = Departments.department_id;</code></pre>
+      <p><strong>2) Idem + les employés non affectés (jointure externe).</strong></p>
+      <pre><code><span class="kw">SELECT</span> first_name, last_name, department_name
+<span class="kw">FROM</span> Employees
+<span class="kw">LEFT OUTER JOIN</span> Departments
+  <span class="kw">ON</span> Employees.department_id = Departments.department_id;</code></pre>
+      <p><strong>3) En plus, les départements vides (jointure complète).</strong></p>
+      <pre><code><span class="kw">SELECT</span> first_name, last_name, department_name
+<span class="kw">FROM</span> Employees
+<span class="kw">FULL OUTER JOIN</span> Departments
+  <span class="kw">ON</span> Employees.department_id = Departments.department_id;</code></pre>
+      <p><strong>4) Managers qui dirigent des employés (auto-jointure).</strong></p>
+      <pre><code><span class="kw">SELECT DISTINCT</span> E1.first_name, E1.last_name
+<span class="kw">FROM</span> Employees E1
+<span class="kw">INNER JOIN</span> Employees E2 <span class="kw">ON</span> E1.employee_id = E2.manager_id;</code></pre>
+      <div class="note">On ne peut pas utiliser <code class="inline">NATURAL JOIN</code> ici : la colonne <code class="inline">manager_id</code> serait intégrée à tort dans la condition de jointure.</div>
+    </div>
+  </details>
+
+  <h3>SQL — Vues &amp; séquences</h3>
+
+  <details>
+    <summary>Exercice 8 — Vues (simple, CHECK OPTION, complexe, READ ONLY) + séquence <span class="sol-badge">corrigé</span></summary>
+    <div class="det-body">
+      <p class="ex-meta">Inspiré du TP « vues et séquences »</p>
+      <p><strong>1) Vue VF1 des fournisseurs de Tunis (NF, NomF, Ville).</strong></p>
+      <pre><code><span class="kw">CREATE OR REPLACE VIEW</span> VF1 <span class="kw">AS</span>
+  <span class="kw">SELECT</span> NF, NomF, ville <span class="kw">FROM</span> Fournisseur <span class="kw">WHERE</span> ville = <span class="str">'Tunis'</span>;
+<span class="kw">SELECT</span> NomF <span class="kw">FROM</span> VF1;</code></pre>
+      <p><strong>2) Vue VF2 avec WITH CHECK OPTION.</strong> L'insertion d'un fournisseur d'une autre ville sera <em>refusée</em>.</p>
+      <pre><code><span class="kw">CREATE OR REPLACE VIEW</span> VF2 <span class="kw">AS</span>
+  <span class="kw">SELECT</span> NF, NomF, ville <span class="kw">FROM</span> Fournisseur <span class="kw">WHERE</span> ville = <span class="str">'Tunis'</span>
+  <span class="kw">WITH CHECK OPTION</span> <span class="kw">CONSTRAINT</span> chk1;
+<span class="com">-- INSERT ('...','Nabeul') -> ERREUR (viole la condition WHERE)</span></code></pre>
+      <p><strong>3) Vue complexe VFPJ (nomJ, nomF, nomP, quantité).</strong> L'insertion est impossible (plusieurs tables).</p>
+      <pre><code><span class="kw">CREATE VIEW</span> VFPJ <span class="kw">AS</span>
+  <span class="kw">SELECT</span> nomJ, nomF, nomP, Quantite
+  <span class="kw">FROM</span> FPJ, Projet, Piece, Fournisseur
+  <span class="kw">WHERE</span> FPJ.NP=Piece.NP <span class="kw">AND</span> FPJ.NF=Fournisseur.NF <span class="kw">AND</span> FPJ.NJ=Projet.NJ;</code></pre>
+      <p><strong>4) Vue en lecture seule (pièce n°2, quantité ≥ 100).</strong></p>
+      <pre><code><span class="kw">CREATE OR REPLACE VIEW</span> vfpj3(Numero_Fournisseur, Numero_Projet, Numero_Piece) <span class="kw">AS</span>
+  <span class="kw">SELECT</span> NF, NJ, NP <span class="kw">FROM</span> FPJ
+  <span class="kw">WHERE</span> NP = 2 <span class="kw">AND</span> Quantite &gt;= 100
+  <span class="kw">WITH READ ONLY</span>;</code></pre>
+      <p><strong>5) Séquence (début 10, pas 10, sans max, non cyclique).</strong></p>
+      <pre><code><span class="kw">CREATE SEQUENCE</span> seq1 <span class="kw">INCREMENT BY</span> 10 <span class="kw">START WITH</span> 10 <span class="kw">NOMAXVALUE</span> <span class="kw">NOCYCLE</span>;
+<span class="kw">INSERT INTO</span> Projet <span class="kw">VALUES</span> (seq1.<span class="kw">NEXTVAL</span>, <span class="str">'J1'</span>, <span class="str">'Tunis'</span>);
+<span class="kw">INSERT INTO</span> Projet <span class="kw">VALUES</span> (seq1.<span class="kw">NEXTVAL</span>, <span class="str">'J2'</span>, <span class="str">'Tunis'</span>);</code></pre>
+    </div>
+  </details>
+</section>
+
+<section id="examens">
+  <div class="h-eyebrow">Examens</div>
+  <h2 class="sec">Examens corrigés</h2>
+  <p class="sec-desc">Les deux épreuves 2025-2026 de Mme Héla Saffar, transcrites et entièrement corrigées. Traitez-les en conditions réelles, puis comparez avec la solution.</p>
+
+  <!-- ===== EXAMEN PRINCIPAL ===== -->
+  <div class="card">
+    <div class="exam-head">
+      <span class="pill">📝 Examen — Session Principale</span>
+      <span>📅 20/12/2025</span><span>⏱️ 1 h 30</span><span>📊 20 pts</span><span>🚫 Documents non autorisés</span>
+    </div>
+    <h3 style="margin-top:6px">Examen final · Bases de Données Relationnelles</h3>
+
+    <h4>Exercice 1 — Normalisation <span class="tag">5 pts</span></h4>
+    <p><strong>1. 1FN — Réservation avec options.</strong> La relation suivante est-elle en 1FN ? Sinon, la transformer.</p>
+    <pre><code>RESERVATION(IdReservation, Client, DateDebut, DateFin, Options)
+Exemple : (R001, 'Durand', '2025-02-01', '2025-02-07', 'Petit-déjeuner, Parking, Spa')</code></pre>
+    <p><strong>2.</strong> Soit la relation R (toutes propriétés atomiques et monovaluées) :</p>
+    <pre><code>R(MatriculeOuvrier, NomOuvrier, NumReparation, NumMachine, TempsPassé,
+  DateReparation, NomMachine, NumAtelier, NomAtelier)
+
+DF : MatriculeOuvrier → NomOuvrier
+     NumReparation → DateReparation
+     MatriculeOuvrier, NumReparation → TempsPassé
+     NumReparation → NumMachine
+     NumMachine → NomMachine
+     NumMachine → NumAtelier
+     NumAtelier → NomAtelier</code></pre>
+    <p>Travail : 1) la clé possible ; 2) en quelle forme normale est R et pourquoi ; 3) le schéma équivalent en 3FN (démarche expliquée).</p>
+
+    <details>
+      <summary>✅ Corrigé — Exercice 1 (Normalisation)</summary>
+      <div class="det-body">
+        <h4>1) 1FN — Réservation</h4>
+        <p>La relation <strong>n'est pas en 1FN</strong> : l'attribut <code class="inline">Options</code> contient <em>plusieurs valeurs</em> dans une même cellule (« Petit-déjeuner, Parking, Spa ») → il n'est pas <strong>atomique</strong>.</p>
+        <p>Mise en 1FN : rendre chaque valeur atomique (une option par ligne). On décompose pour éviter la redondance :</p>
+        <pre><code>RESERVATION(<u>IdReservation</u>, Client, DateDebut, DateFin)
+RESERVATION_OPTION(<u>#IdReservation, Option</u>)</code></pre>
+        <p>Chaque option d'une réservation devient une ligne de RESERVATION_OPTION, dont la clé est le couple (IdReservation, Option).</p>
+        <hr class="divider">
+        <h4>2) Analyse de R</h4>
+        <p><strong>a) Clé possible.</strong> On calcule la fermeture de <code class="inline">{MatriculeOuvrier, NumReparation}</code> :</p>
+        <ul>
+          <li>MatriculeOuvrier → NomOuvrier</li>
+          <li>NumReparation → DateReparation, NumMachine</li>
+          <li>NumMachine → NomMachine, NumAtelier ; NumAtelier → NomAtelier</li>
+          <li>{MatriculeOuvrier, NumReparation} → TempsPassé</li>
+        </ul>
+        <p>⇒ la fermeture contient <em>tous</em> les attributs. La clé est donc <strong>(MatriculeOuvrier, NumReparation)</strong>.</p>
+        <p><strong>b) Forme normale.</strong> R est en <strong>1FN seulement</strong> (atomiques + monovaluées). Elle <em>n'est pas en 2FN</em> car il existe des <strong>dépendances partielles</strong> (un attribut non-clé dépend d'une <em>partie</em> de la clé) :</p>
+        <ul>
+          <li><code class="inline">MatriculeOuvrier → NomOuvrier</code> (dépend d'une partie de la clé)</li>
+          <li><code class="inline">NumReparation → DateReparation, NumMachine</code> (idem)</li>
+        </ul>
+        <p>De plus on a une <strong>dépendance transitive</strong> (<code class="inline">NumMachine → NumAtelier → NomAtelier</code>) qui violerait la 3FN.</p>
+        <h4>3) Décomposition en 3FN</h4>
+        <pre><code>OUVRIER(<u>MatriculeOuvrier</u>, NomOuvrier)
+ATELIER(<u>NumAtelier</u>, NomAtelier)
+MACHINE(<u>NumMachine</u>, NomMachine, #NumAtelier)
+REPARATION(<u>NumReparation</u>, DateReparation, #NumMachine)
+INTERVENTION(<u>#MatriculeOuvrier, #NumReparation</u>, TempsPassé)</code></pre>
+        <p><strong>Démarche :</strong> chaque DF élémentaire « source → cibles » devient une relation dont la clé est la source. La dépendance transitive est brisée en isolant ATELIER. La dépendance pleine <code class="inline">(Matricule, NumReparation) → TempsPassé</code> donne la table d'association INTERVENTION. Chaque relation est ainsi en 3FN.</p>
+      </div>
+    </details>
+
+    <h4>Exercice 2 — Relationnel (Comité d'entreprise / service enfance) <span class="tag">15 pts</span></h4>
+    <p>Une entreprise répartie en plusieurs établissements dispose d'un comité d'entreprise avec un service enfance gérant les cadeaux de fin d'année et les centres de vacances pour les enfants du personnel. <em>Un enfant ne reçoit qu'un seul cadeau.</em> Le modèle E/A fourni comporte :</p>
+    <pre><code>SALARIE(Matricule, Nom, Prénom)          ETABLISSEMENT(Nom_Etablissement, adresse)
+ENFANT(Code_Enfant, Prénom_Enfant, Date_Naissance)
+RESERVATION_CADEAU(Num_Réservation, Date_Réservation)
+CADEAU(Code_Cadeau, libellé, photo, Prix)
+CENTRE(Nom_Centre, Adresse_Centre, Tarif, Capacité, Lieu, Tranche_Age)
+FOURNISSEUR(Code_Fournisseur, Nom_Fournisseur, Adress_Fournisseur)
+Historique_Affectation(Date_Affectation)
+
+Associations (cardinalités) :
+  Marier à : SALARIE(0,1) — SALARIE(0,1)        [réflexive]
+  Travailler : SALARIE(1,1) — ETABLISSEMENT(1,n)
+  Etre parent de : SALARIE(0,n) — ENFANT(1,1)
+  Remplir : ENFANT(0,1) — RESERVATION_CADEAU(1,1)
+  Se référer : RESERVATION_CADEAU(1,1) — CADEAU(0,n)
+  Provenir : CADEAU(1,1) — FOURNISSEUR(1,n)
+  Affecter / Historique_Affectation : ENFANT(0,n) — CENTRE(1,n), propriété Date_Affectation</code></pre>
+    <p>Questions (justifier) : 1) un enfant peut-il être rattaché à ses deux parents salariés ? 2) un enfant peut-il réserver plusieurs cadeaux ? 3) si on enlève l'entité Historique_Affectation et qu'on intègre Date_Affectation dans l'association Affecter, quels changements sur le modèle E/A et le modèle relationnel ? 4) déduire le schéma relationnel.</p>
+
+    <details>
+      <summary>✅ Corrigé — Exercice 2 (Relationnel)</summary>
+      <div class="det-body">
+        <h4>1) Un enfant rattaché à ses deux parents salariés ?</h4>
+        <p><strong>Non.</strong> Dans « Etre parent de », la cardinalité côté ENFANT est <code class="inline">(1,1)</code> : chaque enfant est rattaché à <em>un seul</em> salarié. Il ne peut donc pas être lié à deux parents salariés simultanément.</p>
+        <h4>2) Un enfant peut-il réserver plusieurs cadeaux ?</h4>
+        <p><strong>Non.</strong> « Remplir » est <code class="inline">(0,1)</code> côté ENFANT → un enfant remplit <em>au plus une</em> réservation ; et « Se référer » est <code class="inline">(1,1)</code> → une réservation porte sur <em>un seul</em> cadeau. Un enfant réserve donc au plus un cadeau, conforme à l'énoncé (« un enfant ne reçoit qu'un seul cadeau »).</p>
+        <h4>3) Suppression de Historique_Affectation, Date_Affectation dans Affecter</h4>
+        <ul>
+          <li><strong>Modèle E/A :</strong> « Affecter » devient une association binaire M:N (ENFANT 0,n — CENTRE 1,n) <em>portant</em> la propriété Date_Affectation ; l'entité Historique_Affectation disparaît.</li>
+          <li><strong>Modèle relationnel :</strong> la table de jonction devient <code class="inline">AFFECTER(#Code_Enfant, #Nom_Centre, Date_Affectation)</code>. Si la clé est <code class="inline">(Code_Enfant, Nom_Centre)</code>, un enfant ne peut être affecté qu'<em>une seule fois</em> à un centre → <strong>perte de l'historique</strong> (plusieurs affectations à des dates différentes impossibles). Pour conserver l'historique, il faut inclure la date dans la clé : <code class="inline">PK(Code_Enfant, Nom_Centre, Date_Affectation)</code>.</li>
+        </ul>
+        <h4>4) Schéma relationnel</h4>
+        <pre><code>ETABLISSEMENT(<u>Nom_Etablissement</u>, adresse)
+SALARIE(<u>Matricule</u>, Nom, Prénom, #Matricule_Conjoint, #Nom_Etablissement)
+ENFANT(<u>Code_Enfant</u>, Prénom_Enfant, Date_Naissance, #Matricule)
+FOURNISSEUR(<u>Code_Fournisseur</u>, Nom_Fournisseur, Adress_Fournisseur)
+CADEAU(<u>Code_Cadeau</u>, libellé, photo, Prix, #Code_Fournisseur)
+RESERVATION_CADEAU(<u>Num_Réservation</u>, Date_Réservation, #Code_Enfant, #Code_Cadeau)
+CENTRE(<u>Nom_Centre</u>, Adresse_Centre, Tarif, Capacité, Lieu, Tranche_Age)
+AFFECTATION(<u>#Code_Enfant, #Nom_Centre, Date_Affectation</u>)</code></pre>
+        <p><strong>Justification des clés étrangères :</strong></p>
+        <ul>
+          <li><em>Marier à</em> (0,1–0,1) → FK <code class="inline">#Matricule_Conjoint</code> dans SALARIE (auto-référence, UNIQUE).</li>
+          <li><em>Travailler</em> (1,1 côté salarié) → FK <code class="inline">#Nom_Etablissement</code> dans SALARIE.</li>
+          <li><em>Etre parent de</em> (1,1 côté enfant) → FK <code class="inline">#Matricule</code> dans ENFANT.</li>
+          <li><em>Remplir</em> (1,1 côté réservation) → FK <code class="inline">#Code_Enfant</code> dans RESERVATION_CADEAU (UNIQUE).</li>
+          <li><em>Se référer</em> (1,1 côté réservation) → FK <code class="inline">#Code_Cadeau</code> dans RESERVATION_CADEAU.</li>
+          <li><em>Provenir</em> (1,1 côté cadeau) → FK <code class="inline">#Code_Fournisseur</code> dans CADEAU.</li>
+          <li><em>Affecter</em> (N:M) → table de jonction AFFECTATION (clé incluant la date pour l'historique).</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+
+  <!-- ===== DEVOIR SURVEILLÉ ===== -->
+  <div class="card">
+    <div class="exam-head">
+      <span class="pill">📝 Devoir Surveillé</span>
+      <span>📅 29/11/2025</span><span>⏱️ 1 h</span><span>📊 20 pts</span><span>🚫 Documents non autorisés</span>
+    </div>
+    <h3 style="margin-top:6px">DS · Modèle Entité-Association</h3>
+
+    <h4>Exercice — Fouilles archéologiques <span class="tag">20 pts</span></h4>
+    <p>On veut concevoir une base de données pour les fouilles archéologiques :</p>
+    <ul>
+      <li>On répertorie les <strong>objets</strong> trouvés sur les sites, et on veut savoir quels archéologues fouillent et sur quels sites.</li>
+      <li>Une <strong>équipe</strong> est composée de <strong>chercheurs</strong> (nom, prénom, fonction ; <em>deux chercheurs peuvent avoir mêmes nom et prénom</em>). Chaque chercheur appartient à une équipe (n° d'équipe, nom, sigle). L'équipe est dirigée par l'un de ses membres.</li>
+      <li>Au sein d'une équipe, chaque membre est <strong>rattaché à un chercheur chef de groupe</strong> (organisation des fouilles).</li>
+      <li>Les équipes travaillent sur des <strong>parcelles</strong> appartenant à des <strong>sites</strong>. Un site est un espace géographique identifié, portant le nom de la ville la plus proche ; il est divisé en parcelles disjointes. Une parcelle a un numéro (+ référence au site), une longueur et une largeur (m).</li>
+      <li>Plusieurs équipes peuvent fouiller le même site, <em>mais pas la même parcelle</em>. Une équipe peut fouiller plusieurs parcelles le même jour. Une parcelle peut être fouillée par des équipes différentes mais à des dates différentes.</li>
+      <li>Un <strong>objet</strong> est trouvé par une équipe donnée, sur une parcelle donnée, à une date donnée. Il est identifié par un numéro, une désignation (ex : assiette), une <strong>catégorie</strong> (identifiant + intitulé), un état de complétude (ex : fragment) et un état de conservation (ex : à restaurer).</li>
+    </ul>
+    <p><strong>Travail :</strong> modéliser à l'aide du modèle entité-association.</p>
+
+    <details>
+      <summary>✅ Corrigé — MCD &amp; schéma relationnel</summary>
+      <div class="det-body">
+        <div class="note">Plusieurs modèles sont acceptables : voici une solution complète et justifiée.</div>
+        <h4>Entités</h4>
+        <pre><code>CHERCHEUR(<u>NumChercheur</u>, Nom, Prénom, Fonction)
+EQUIPE(<u>NumEquipe</u>, NomEquipe, Sigle)
+SITE(<u>NomSite</u>)                         -- nom de la ville la plus proche
+PARCELLE(<u>NumParcelle</u>, Longueur, Largeur)   -- entité faible (identifiée par rapport au SITE)
+CATEGORIE(<u>IdCategorie</u>, IntituléCategorie)
+OBJET(<u>NumObjet</u>, Désignation, EtatComplétude, EtatConservation)</code></pre>
+        <p>On ajoute <code class="inline">NumChercheur</code> car deux chercheurs peuvent avoir mêmes nom/prénom (le nom ne suffit pas comme identifiant).</p>
+        <h4>Associations &amp; cardinalités</h4>
+        <table>
+          <tr><th>Association</th><th>Entités &amp; cardinalités</th><th>Sens</th></tr>
+          <tr><td>Appartenir</td><td>CHERCHEUR(1,1) — EQUIPE(1,n)</td><td>un chercheur dans 1 équipe ; une équipe a 1..n chercheurs</td></tr>
+          <tr><td>Diriger</td><td>CHERCHEUR(0,1) — EQUIPE(1,1)</td><td>une équipe dirigée par 1 chercheur (membre)</td></tr>
+          <tr><td>Chef de groupe (réflexive)</td><td>CHERCHEUR chef(0,n) — CHERCHEUR membre(1,1)</td><td>chaque membre rattaché à 1 chef</td></tr>
+          <tr><td>Composer</td><td>SITE(1,n) — PARCELLE(1,1)</td><td>un site divisé en parcelles ; une parcelle d'un seul site</td></tr>
+          <tr><td>Fouiller</td><td>EQUIPE(0,n) — PARCELLE(0,n), propriété <em>DateFouille</em></td><td>M:N daté</td></tr>
+          <tr><td>Classer</td><td>OBJET(1,1) — CATEGORIE(1,n)</td><td>un objet d'une seule catégorie</td></tr>
+          <tr><td>Trouver</td><td>OBJET(1,1) — (EQUIPE, PARCELLE), propriété <em>DateTrouvaille</em></td><td>objet trouvé par 1 équipe sur 1 parcelle à 1 date</td></tr>
+        </table>
+        <h4>Schéma relationnel</h4>
+        <pre><code>EQUIPE(<u>NumEquipe</u>, NomEquipe, Sigle, #NumChef)
+CHERCHEUR(<u>NumChercheur</u>, Nom, Prénom, Fonction, #NumEquipe, #NumChefGroupe)
+SITE(<u>NomSite</u>)
+PARCELLE(<u>#NomSite, NumParcelle</u>, Longueur, Largeur)
+CATEGORIE(<u>IdCategorie</u>, IntituléCategorie)
+FOUILLER(<u>#NumEquipe, #NomSite, #NumParcelle, DateFouille</u>)
+OBJET(<u>NumObjet</u>, Désignation, EtatComplétude, EtatConservation,
+      #IdCategorie, #NumEquipe, #NomSite, #NumParcelle, DateTrouvaille)</code></pre>
+        <ul>
+          <li><strong>PARCELLE</strong> est une entité faible : sa clé combine la clé du site (<code class="inline">#NomSite</code>) et son numéro local.</li>
+          <li><strong>Diriger</strong> (1,1 côté équipe) → FK <code class="inline">#NumChef</code> dans EQUIPE.</li>
+          <li><strong>Chef de groupe</strong> (réflexive 1,1) → FK <code class="inline">#NumChefGroupe</code> dans CHERCHEUR.</li>
+          <li><strong>Fouiller</strong> (M:N daté) → table de jonction dont la clé inclut la date (une même parcelle fouillée par des équipes différentes à des dates différentes).</li>
+          <li><strong>Trouver</strong> : comme un objet est trouvé une seule fois, on place les FK (équipe, site, parcelle) + DateTrouvaille directement dans OBJET.</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+
+  <div class="note ok">💡 Tendance des sujets de Mme Saffar : <strong>1 exercice de normalisation</strong> (1FN + recherche de clé + décomposition 3FN) et <strong>1 exercice de modélisation E/A</strong> (lecture de cardinalités, justifications, passage au schéma relationnel). Entraînez-vous surtout à <em>justifier</em> et à dériver le relationnel sans erreur de clé étrangère.</div>
+</section>
+
+</main>
+
+<footer>
+  <p><strong>Guide de révision — Bases de Données Relationnelles</strong></p>
+  <p>iTeam University · 1ʳᵉ année Ingénieur · Module assuré par M. Slim Jendoubi &amp; Mme Héla Saffar</p>
+  <p>Généré pour Walid à partir de ses supports de cours, TD, TP et examens. Bonne révision ! 🍀</p>
+</footer>
+<button class="back-top" id="backTop" title="Haut de page">↑</button>
+
+<script>
+/* ---------- THEME ---------- */
+(function(){
+  var root=document.documentElement, btn=document.getElementById('themeBtn');
+  var saved; try{saved=localStorage.getItem('bdr-theme')}catch(e){}
+  if(saved){root.setAttribute('data-theme',saved)}
+  else if(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches){root.setAttribute('data-theme','dark')}
+  function sync(){btn.textContent=root.getAttribute('data-theme')==='dark'?'☀️':'🌙'}
+  sync();
+  btn.addEventListener('click',function(){
+    var t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+    root.setAttribute('data-theme',t);try{localStorage.setItem('bdr-theme',t)}catch(e){}sync();
+  });
+})();
+/* ---------- NAV ACTIVE + BACK TO TOP ---------- */
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.nav-links a.link'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))}).filter(Boolean);
+  var bt=document.getElementById('backTop');
+  function onScroll(){
+    var y=window.scrollY+90,cur=null;
+    secs.forEach(function(s){if(s.offsetTop<=y)cur=s.id});
+    links.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+cur)});
+    bt.classList.toggle('show',window.scrollY>500);
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  bt.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+})();
+/* ---------- FLASHCARDS ---------- */
+document.addEventListener('click',function(e){
+  var f=e.target.closest('.flip');if(f)f.classList.toggle('flipped');
+});
+/* ---------- QCM ENGINE ---------- */
+(function(){
+  function handle(qcm,opt){
+    if(qcm.dataset.done)return;
+    qcm.dataset.done='1';
+    var correct=qcm.dataset.correct;
+    var opts=qcm.querySelectorAll('.opt');
+    opts.forEach(function(o){
+      o.disabled=true;
+      if(o.dataset.key===correct)o.classList.add('correct');
+      else if(o===opt)o.classList.add('wrong');
+    });
+    var ex=qcm.querySelector('.explain');if(ex)ex.classList.add('show');
+    if(qcm.dataset.quiz==='1'){
+      window.__answered=(window.__answered||0)+1;
+      if(opt.dataset.key===correct)window.__score=(window.__score||0)+1;
+      updateBar();
+    }
+  }
+  document.addEventListener('click',function(e){
+    var opt=e.target.closest('.opt');if(!opt)return;
+    var qcm=opt.closest('.qcm');if(qcm)handle(qcm,opt);
+  });
+  window.updateBar=function(){
+    var total=document.querySelectorAll('.qcm[data-quiz="1"]').length;
+    var ans=window.__answered||0,sc=window.__score||0;
+    var s=document.getElementById('qScore'),b=document.getElementById('qBar'),sub=document.getElementById('qSub');
+    if(s)s.textContent=sc+' / '+total;
+    if(b)b.style.width=(ans/total*100)+'%';
+    if(sub){
+      if(ans<total)sub.textContent=ans+' répondue'+(ans>1?'s':'')+' · '+(total-ans)+' restante'+((total-ans)>1?'s':'');
+      else{var pct=Math.round(sc/total*100);sub.textContent='Terminé ! '+pct+'% — '+(pct>=70?'Excellent 🎉':pct>=50?'À consolider 💪':'Reprends le cours 📘');}
+    }
+  };
+})();
+</script>
+</body>
+</html>

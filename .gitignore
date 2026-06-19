@@ -1,0 +1,9 @@
+# Gros installeurs / binaires (dépassent la limite GitHub de 100 Mo)
+*.rar
+*.exe
+OracleXEUniv/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+desktop.ini
